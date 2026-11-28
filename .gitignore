@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.DS_Store
+Thumbs.db
+.vscode/
+
+data/magnet/*
+!data/magnet/.gitkeep
+
+results/**/*.pdf
+results/**/*.svg
+results/**/*.csv
+results/**/*.txt
