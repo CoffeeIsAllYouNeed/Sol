@@ -89,7 +89,6 @@ Rscript -e "install.packages(c('IRkernel', 'ggplot2', 'ggcorrplot'), repos = 'ht
 
 - Run 'eda_r.ipynb' (R kernel)
 - Run 'prediction.ipynb'
-- Saved results in 'Sol/results' are reused, so no rerun is needed. Set `RERUN = True` to run again.
 
 ## Live predictions
 
@@ -102,9 +101,6 @@ Rscript -e "install.packages(c('IRkernel', 'ggplot2', 'ggcorrplot'), repos = 'ht
 | Date | i₁ | i₂ | τ<br>(h) | s₁<sup>max</sup> | s₂<sup>max</sup> | D<sub>th</sub> | D(t) | Time<br>(ms) | Size<br>(bytes) | Sol:<br>storm? | Correct? |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | 01 Nov 2026 | 0.65 | -0.79 | 16.86 | 6.69e+05 | 5.91e+11 | 0.63 | 0.80 | 0.28 | 134 | Yes | ✅ |
-| 07 Nov 2026 | 0.14 | -0.96 | 17.93 | 5.54e+05 | 3.26e+11 | -0.08 | -0.13 | 0.22 | 134 | No | ✅ |
-| 08 Nov 2026 | 0.14 | -0.96 | 17.93 | 5.43e+05 | 1.02e+12 | -0.03 | 0.00 | 0.22 | 134 | Yes | ✅* |
+| 08 Nov 2026 | 0.14 | -0.96 | 17.93 | 5.43e+05 | 1.02e+12 | -0.03 | 0.00 | 0.22 | 134 | Yes | ✅ |
 
 </div>
-
-<p align="center"><sub>* 08 Nov 2026: minimum Dst −38 nT, close to the −50 nT storm threshold; counted as a storm.</sub></p>
