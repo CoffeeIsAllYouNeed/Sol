@@ -26,20 +26,7 @@
 \Large \text{Forecast}(t+N) = \begin{cases} \text{Storm} & \text{if } D(t) \ge D_{\mathrm{th}} \\ \text{No storm} & \text{otherwise} \end{cases}
 ```
 
-## Result
-
-- Compared with 18 machine learning classifiers on the MagNet dataset (mean ± std over train A, B, C and 10 seeds).
-
-<div align="center">
-
-| Metric | Sol | Best classifier |
-|:---|:---:|:---:|
-| Recall | **0.7957** (+187.8%) | 0.2765 (Quadratic Discriminant Analysis) |
-| F2 score | **0.6668** (+142.8%) | 0.2746 (Quadratic Discriminant Analysis) |
-| Run time | 0.0053 s | – |
-| Memory | **143 bytes** (81.0% less) | 754 bytes (Logistic Regression) |
-
-</div>
+## Results
 
 <details open>
 <summary><b>Figure 1: Recall</b></summary>
