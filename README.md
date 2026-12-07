@@ -28,14 +28,27 @@
 
 ## Result
 
+- Compared with 18 machine learning classifiers on the MagNet dataset (mean ± std over train A, B, C and 10 seeds).
+
+<div align="center">
+
+| Metric | Sol | Best classifier |
+|:---|:---:|:---:|
+| Recall | **0.7957** (+187.8%) | 0.2765 (Quadratic Discriminant Analysis) |
+| F2 score | **0.6668** (+142.8%) | 0.2746 (Quadratic Discriminant Analysis) |
+| Run time | 0.0053 s | – |
+| Memory | **143 bytes** (81.0% less) | 754 bytes (Logistic Regression) |
+
+</div>
+
 <details open>
-<summary><b>Figure 1: Number of parameters</b></summary>
-<p align="center"><img src="images/parameters.png" alt="Number of parameters" width="85%"></p>
+<summary><b>Figure 1: Recall</b></summary>
+<p align="center"><img src="images/recall.png" alt="Recall" width="85%"></p>
 </details>
 
 <details>
-<summary><b>Figure 2: Memory requirement</b></summary>
-<p align="center"><img src="images/memory.png" alt="Memory requirement" width="85%"></p>
+<summary><b>Figure 2: F2 score</b></summary>
+<p align="center"><img src="images/F2.png" alt="F2 score" width="85%"></p>
 </details>
 
 <details>
@@ -44,28 +57,14 @@
 </details>
 
 <details>
-<summary><b>Figure 4: Recall</b></summary>
-<p align="center"><img src="images/recall.png" alt="Recall" width="85%"></p>
+<summary><b>Figure 4: Memory requirement</b></summary>
+<p align="center"><img src="images/memory.png" alt="Memory requirement" width="85%"></p>
 </details>
 
 <details>
-<summary><b>Figure 5: Precision</b></summary>
-<p align="center"><img src="images/precision.png" alt="Precision" width="85%"></p>
-</details>
-
-<details>
-<summary><b>Figure 6: F1 score</b></summary>
-<p align="center"><img src="images/F1.png" alt="F1 score" width="85%"></p>
-</details>
-
-<details>
-<summary><b>Figure 7: Sol during the strongest MagNet storm</b></summary>
-<p align="center"><img src="images/magnet_predictions.png" alt="Sol during the strongest MagNet storm" width="85%"></p>
-</details>
-
-<details>
-<summary><b>Figure 8: Prediction of Starlink falling from orbit</b></summary>
-<p align="center"><img src="images/Starlink_predictions.png" alt="Prediction of Starlink falling from orbit" width="85%"></p>
+<summary><b>Figure 5: Run time and memory by language</b></summary>
+<p align="center"><img src="images/language_runtime.png" alt="Run time by language" width="85%"></p>
+<p align="center"><img src="images/language_memory.png" alt="Memory by language" width="85%"></p>
 </details>
 
 ## How to Run
@@ -90,6 +89,7 @@ Rscript -e "install.packages(c('IRkernel', 'ggplot2', 'ggcorrplot'), repos = 'ht
 
 - Run 'eda_r.ipynb' (R kernel)
 - Run 'prediction.ipynb'
+- Saved results in 'Sol/results' are reused, so no rerun is needed. Set `RERUN = True` to run again.
 
 ## Live predictions
 
@@ -102,7 +102,8 @@ Rscript -e "install.packages(c('IRkernel', 'ggplot2', 'ggcorrplot'), repos = 'ht
 | Date | i₁ | i₂ | τ<br>(h) | s₁<sup>max</sup> | s₂<sup>max</sup> | D<sub>th</sub> | D(t) | Time<br>(ms) | Size<br>(bytes) | Sol:<br>storm? | Correct? |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | 01 Nov 2026 | 0.65 | -0.79 | 16.86 | 6.69e+05 | 5.91e+11 | 0.63 | 0.80 | 0.28 | 134 | Yes | ✅ |
-| 08 Nov 2026 | 0.14 | -0.96 | 17.93 | 5.43e+05 | 1.02e+12 | -0.03 | 0.00 | 0.22 | 134 | Yes | ✅ |
+| 07 Nov 2026 | 0.14 | -0.96 | 17.93 | 5.54e+05 | 3.26e+11 | -0.08 | -0.13 | 0.22 | 134 | No | ✅ |
+| 08 Nov 2026 | 0.14 | -0.96 | 17.93 | 5.43e+05 | 1.02e+12 | -0.03 | 0.00 | 0.22 | 134 | Yes | ✅* |
 
 </div>
 
