@@ -6,7 +6,7 @@
 
 ## How to use Sol
 
-- [Sol/code/core/sol_code](https://github.com/CoffeeIsAllYouNeed/Sol/tree/main/Sol/code/core/sol_code) contains code for Sol algorithm. (Python, R, Rust, C++)
+- [Here](https://github.com/CoffeeIsAllYouNeed/Sol/tree/main/Sol/code/core/sol_code) is code for Sol algorithm. (Python, R, Rust, C++)
 
 ## Problem
 
