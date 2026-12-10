@@ -73,13 +73,11 @@ Rscript -e "install.packages(c('IRkernel', 'ggplot2', 'ggcorrplot'), repos = 'ht
 
 **Step 2: Add data**
 
-- Download [dataset](https://www.kaggle.com/datasets/arashnic/soalr-wind)
-- Add 'labels.csv' and 'solar_wind.csv' to 'data/magnet'
+- Download dataset [here](https://www.kaggle.com/datasets/arashnic/soalr-wind). Add 'labels.csv' and 'solar_wind.csv' to 'data/magnet'
 
 **Step 3: Run**
 
-- Run 'EDA.ipynb' 
-- Run 'prediction.ipynb'
+- Run 'EDA.ipynb', 'prediction.ipynb'
 
 ## Live predictions
 
