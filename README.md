@@ -54,7 +54,7 @@
 <p align="center"><img src="images/language_memory.png" alt="Memory by language" width="85%"></p>
 </details>
 
-## How to Run
+## How to Reproduce Repo
 
 **Step 1: Setup**
 
@@ -76,6 +76,12 @@ Rscript -e "install.packages(c('IRkernel', 'ggplot2', 'ggcorrplot'), repos = 'ht
 
 - Run 'EDA.ipynb' 
 - Run 'prediction.ipynb'
+
+
+## How to use Sol
+
+- Visit 'Sol/code/core/sol_code'.
+- It contains code for Sol algorithm. (Python, R, Rust, C++)
 
 ## Live predictions
 
