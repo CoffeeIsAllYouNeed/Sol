@@ -81,7 +81,6 @@ Rscript -e "install.packages(c('IRkernel', 'ggplot2', 'ggcorrplot'), repos = 'ht
 
 - **Data source:** [NASA OMNIWeb](https://omniweb.gsfc.nasa.gov/form/dx1.html)
 - **Latest data available:** 12 Nov 2026
-- **Hardware:** Intel Core i5-13450HX CPU (10 cores, 16 threads, 2.4 GHz)
 
 <div align="center">
 
