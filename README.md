@@ -80,8 +80,7 @@ Rscript -e "install.packages(c('IRkernel', 'ggplot2', 'ggcorrplot'), repos = 'ht
 
 ## How to use Sol
 
-- Visit 'Sol/code/core/sol_code'.
-- It contains code for Sol algorithm. (Python, R, Rust, C++)
+- [Sol/code/core/sol_code](https://github.com/CoffeeIsAllYouNeed/Sol/tree/main/Sol/code/core/sol_code) contains code for Sol algorithm. (Python, R, Rust, C++)
 
 ## Live predictions
 
