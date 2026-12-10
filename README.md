@@ -6,17 +6,17 @@
 
 ## Problem
 
-- Architectures to predict geomagnetic storms are computationally heavy. (NASA-IBM Surya: 1.46 GB fp32, 128× A100 80GB)
+- Neural networks used to forecast geomagnetic storm require high compute. (NASA-IBM Surya: 1.46 GB fp32, 128× A100 80GB)
 
 ## Root cause
 
-- High count: Parameters & Data features. (NASA-IBM Surya: 366M params, 257 TB solar data)
+- High parameter count & Large volume of data. (NASA-IBM Surya: 366M params, 257 TB solar data)
 
 ## Solution
 
-- Approach: Heliophysics problem. Not an AI problem.
-- Geomagnetic storm intensity depends on correlating factors: solar wind speed, southward magnetic field and field angle, and present disturbance in magnetosphere.
-- Combined these factors into ‘Sol’ Algorithm (4 params, size: 143 bytes) below:
+- Need to approach heliophysics problem. Not AI problem. 
+- Disturbance intensity of geomagnetic storm is caused by: solar wind speed, southward magnetic field, field angle and present disturbance in magnetosphere.
+- When combined in right way, ‘Sol’ Algorithm (4 params, size: 143 bytes) is formed:
 
 ```math
 \Large D(t) = i_1 \left( \frac{V^{2} \, B_s}{s_1^{\max}} \right) + i_2 \left( \frac{V^{4} \, B_t^{2} \, \sin^{2}\theta}{s_2^{\max}} \right) + e^{\left(\dfrac{-1}{\tau}\right)} \, D(t-1)
