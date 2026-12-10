@@ -4,6 +4,10 @@
   <img src="https://skillicons.dev/icons?i=py,rust,cpp,r&theme=dark" alt="Python, Rust, C++, R" height="40">
 </p>
 
+## How to use Sol
+
+- [Sol/code/core/sol_code](https://github.com/CoffeeIsAllYouNeed/Sol/tree/main/Sol/code/core/sol_code) contains code for Sol algorithm. (Python, R, Rust, C++)
+
 ## Problem
 
 - Neural networks used to forecast geomagnetic storm require high compute. (NASA-IBM Surya: 1.46 GB fp32, 128× A100 80GB)
@@ -76,11 +80,6 @@ Rscript -e "install.packages(c('IRkernel', 'ggplot2', 'ggcorrplot'), repos = 'ht
 
 - Run 'EDA.ipynb' 
 - Run 'prediction.ipynb'
-
-
-## How to use Sol
-
-- [Sol/code/core/sol_code](https://github.com/CoffeeIsAllYouNeed/Sol/tree/main/Sol/code/core/sol_code) contains code for Sol algorithm. (Python, R, Rust, C++)
 
 ## Live predictions
 
