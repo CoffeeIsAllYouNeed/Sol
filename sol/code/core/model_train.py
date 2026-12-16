@@ -44,10 +44,10 @@ CLASSIFIERS = {
     "Linear Discriminant Analysis": LDA(shrinkage=0.5, solver="lsqr"),
     "Quadratic Discriminant Analysis": QDA(reg_param=0.0),
     "Bernoulli Naive Bayes": BernoulliNB(alpha=0.01, binarize=1.0),
-    "K-Nearest Neighbours": KNeighborsClassifier(
+    "K-Nearest Neighbors": KNeighborsClassifier(
         n_neighbors=7, p=1, weights="distance", n_jobs=-1
     ),
-    "Radius Neighbours": RadiusNeighborsClassifier(
+    "Radius Neighbors": RadiusNeighborsClassifier(
         radius=0.5, weights="distance", outlier_label="most_frequent"
     ),
     "Support Vector Machine": SVC(C=100, gamma=0.1),
@@ -119,12 +119,12 @@ GRIDS = {
         "alpha": [0.01, 0.1, 0.5, 1, 2, 5],
         "binarize": [0.0, 0.5, 1.0],
     },
-    "K-Nearest Neighbours": {
+    "K-Nearest Neighbors": {
         "n_neighbors": [3, 5, 7, 11, 15, 21, 31, 51],
         "weights": ["uniform", "distance"],
         "p": [1, 2],
     },
-    "Radius Neighbours": {
+    "Radius Neighbors": {
         "radius": [0.25, 0.5, 1.0, 1.5, 2.0],
         "weights": ["uniform", "distance"],
     },
@@ -256,6 +256,27 @@ def tune_models(df, X, models, trials=1000, seed=42):
     return params
 
 
+def build_features(df):
+    v, bz, bt = df["speed"], df["bz_gsm"], df["bt"]
+    theta = np.radians(df["theta_gsm"])
+    return np.column_stack([
+        v, bz, bt, theta, v**2 * (-bz).clip(0),
+        v**4 * (bt * np.sin(theta)) ** 2,
+    ])
+
+
+def fit_model(name, params, X, y, fit, seed):
+    if name in SVM and fit.sum() > SVM_ROWS:
+        keep = np.random.default_rng(seed).choice(
+            np.flatnonzero(fit), SVM_ROWS, replace=False
+        )
+        fit = np.isin(np.arange(len(y)), keep)
+    model = clone(CLASSIFIERS[name]).set_params(**params.get(name, {}))
+    if "random_state" in model.get_params():
+        model.set_params(random_state=seed)
+    return model.fit(X[fit], y[fit])
+
+
 def train_models(df, X, params, models=MODELS, seeds=SEEDS):
     train, test = df["split"] == "train", (df["split"] == "test").to_numpy()
     y, runs = df["storm"].to_numpy(), []
@@ -266,18 +287,7 @@ def train_models(df, X, params, models=MODELS, seeds=SEEDS):
                 t0 = time.perf_counter()
                 pred = model.predict(df)[0][test]
             else:
-                fit = train.to_numpy()
-                if name in SVM and fit.sum() > SVM_ROWS:
-                    keep = np.random.default_rng(seed).choice(
-                        np.flatnonzero(fit), SVM_ROWS, replace=False
-                    )
-                    fit = np.isin(np.arange(len(y)), keep)
-                model = clone(CLASSIFIERS[name]).set_params(
-                    **params.get(name, {})
-                )
-                if "random_state" in model.get_params():
-                    model.set_params(random_state=seed)
-                model.fit(X[fit], y[fit])
+                model = fit_model(name, params, X, y, train.to_numpy(), seed)
                 t0 = time.perf_counter()
                 pred = model.predict(X[test])
             runs.append({
@@ -288,6 +298,51 @@ def train_models(df, X, params, models=MODELS, seeds=SEEDS):
                 "Size (bytes)": len(pickle.dumps(model)),
             })
     return runs
+
+
+def test_models(df, test, all_params, group="period", models=MODELS,
+                seeds=SEEDS, warmup=24):
+    tests = {
+        name: part.reset_index(drop=True)
+        for name, part in test.groupby(group)
+    }
+    runs = []
+    for source, part in df.groupby(group):
+        part = part.reset_index(drop=True)
+        train = (part["split"] == "train").to_numpy()
+        y, params = part["storm"].to_numpy(), all_params[source]
+        scaler = StandardScaler().fit(build_features(part)[train])
+        X = scaler.transform(build_features(part))
+        for name in models:
+            for seed in seeds:
+                if name == SOL:
+                    model = Sol(**params[SOL]).fit(part[train])
+                else:
+                    model = fit_model(name, params, X, y, train, seed)
+                size = len(pickle.dumps(model))
+                for target, rows in tests.items():
+                    t0 = time.perf_counter()
+                    if name == SOL:
+                        pred = model.predict(rows)[0]
+                    else:
+                        pred = model.predict(
+                            scaler.transform(build_features(rows))
+                        )
+                    seconds = time.perf_counter() - t0
+                    keep = np.arange(len(rows)) >= warmup
+                    runs.append({
+                        "Train": source,
+                        "Test": target,
+                        "Seed": seed,
+                        "Model": name,
+                        "Run time (s)": seconds,
+                        "Size (bytes)": size,
+                        **evaluate_predictions(
+                            rows["storm"].to_numpy()[keep],
+                            np.asarray(pred)[keep],
+                        ),
+                    })
+    return pd.DataFrame(runs)
 
 
 class ModelTrain:
@@ -303,12 +358,7 @@ class ModelTrain:
             (None, df)
         ]:
             part = part.reset_index(drop=True)
-            v, bz, bt = part["speed"], part["bz_gsm"], part["bt"]
-            theta = np.radians(part["theta_gsm"])
-            X = np.column_stack([
-                v, bz, bt, theta, v**2 * (-bz).clip(0),
-                v**4 * (bt * np.sin(theta)) ** 2,
-            ])
+            X = build_features(part)
             X = StandardScaler().fit(X[part["split"] == "train"]).transform(X)
             tune = [
                 m for m in self.models if m == SOL or self.tune_classifiers

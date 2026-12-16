@@ -4,23 +4,19 @@
   <img src="https://skillicons.dev/icons?i=py,rust,cpp,r&theme=dark" alt="Python, Rust, C++, R" height="40">
 </p>
 
-## How to use Sol
-
-- [Here](https://github.com/CoffeeIsAllYouNeed/Sol/tree/main/Sol/code/core/sol_code) is code for Sol algorithm. (Python, R, Rust, C++)
-
 ## Problem
 
-- Neural networks used to forecast geomagnetic storm require high compute. (NASA-IBM Surya: 1.46 GB fp32, 128× A100 80GB)
+- Architectures to predict geomagnetic storms are computationally heavy. (NASA-IBM Surya: 1.46 GB fp32, 128× A100 80GB)
 
 ## Root cause
 
-- High parameter count & Large volume of data. (NASA-IBM Surya: 366M params, 257 TB solar data)
+- High count: Parameters & Data features. (NASA-IBM Surya: 366M params, 257 TB solar data)
 
 ## Solution
 
-- It is a Heliophysics problem. Not AI problem.  
-- Disturbance intensity of geomagnetic storm depends on: solar wind speed, southward magnetic field, field angle and present disturbance in magnetosphere.
-- We combined these factors to form ‘Sol’ Algorithm (4 params, size: 143 bytes):
+- Approach: Geophysics problem. Not an AI problem.
+- Geomagnetic storm intensity depends on correlating factors: solar wind speed, southward magnetic field and field angle, and present disturbance in magnetosphere.
+- Combined these factors into ‘Sol’ Algorithm (4 params, 17 FLOPs per forecast, size: 143 bytes) below:
 
 ```math
 \Large D(t) = i_1 \left( \frac{V^{2} \, B_s}{s_1^{\max}} \right) + i_2 \left( \frac{V^{4} \, B_t^{2} \, \sin^{2}\theta}{s_2^{\max}} \right) + e^{\left(\dfrac{-1}{\tau}\right)} \, D(t-1)
@@ -32,33 +28,61 @@
 
 ## Results
 
+- Private data: Sol F2 score 0.6341 and recall 0.7077, 57.4% and 68.2% higher than the best of 18 classifiers.
+- Starlink case study: 29 of 30 storm hours forecast 24 hours in advance.
+
 <details open>
 <summary><b>Figure 1: Recall</b></summary>
-<p align="center"><img src="images/recall.png" alt="Recall" width="85%"></p>
+<p align="center"><img src="images/recall_col.png" alt="Recall" width="85%"></p>
 </details>
 
 <details>
 <summary><b>Figure 2: F2 score</b></summary>
-<p align="center"><img src="images/F2.png" alt="F2 score" width="85%"></p>
+<p align="center"><img src="images/F2_col.png" alt="F2 score" width="85%"></p>
 </details>
 
 <details>
 <summary><b>Figure 3: Run time</b></summary>
-<p align="center"><img src="images/runtime.png" alt="Run time" width="85%"></p>
+<p align="center"><img src="images/runtime_col.png" alt="Run time" width="85%"></p>
 </details>
 
 <details>
-<summary><b>Figure 4: Memory requirement</b></summary>
-<p align="center"><img src="images/memory.png" alt="Memory requirement" width="85%"></p>
+<summary><b>Figure 4: Model size</b></summary>
+<p align="center"><img src="images/size_col.png" alt="Model size" width="85%"></p>
 </details>
 
 <details>
-<summary><b>Figure 5: Run time and memory by language</b></summary>
-<p align="center"><img src="images/language_runtime.png" alt="Run time by language" width="85%"></p>
-<p align="center"><img src="images/language_memory.png" alt="Memory by language" width="85%"></p>
+<summary><b>Figure 5: Run time and model size by language</b></summary>
+<p align="center"><img src="images/languages_col.png" alt="Run time and model size by language" width="85%"></p>
+<p align="center"><img src="images/languages_size_col.png" alt="Run time and model size by language" width="85%"></p>
 </details>
 
-## How to Reproduce Repo
+<details>
+<summary><b>Figure 6: Storm example</b></summary>
+<p align="center"><img src="images/fig_storm_N1.png" alt="Storm example" width="85%"></p>
+</details>
+
+<details>
+<summary><b>Figure 7: Confusion matrix</b></summary>
+<p align="center"><img src="images/fig_confusion.png" alt="Confusion matrix" width="85%"></p>
+</details>
+
+<details>
+<summary><b>Figure 8: ROC curves</b></summary>
+<p align="center"><img src="images/fig_roc.png" alt="ROC curves" width="85%"></p>
+</details>
+
+<details>
+<summary><b>Figure 9: Scores by forecast horizon</b></summary>
+<p align="center"><img src="images/fig_lead_time.png" alt="Scores by forecast horizon" width="85%"></p>
+</details>
+
+<details>
+<summary><b>Figure 10: February 2022 storm and Starlink deorbit</b></summary>
+<p align="center"><img src="images/case24_col.png" alt="February 2022 storm and Starlink deorbit" width="85%"></p>
+</details>
+
+## How to Run
 
 **Step 1: Setup**
 
@@ -66,23 +90,27 @@
 git clone https://github.com/CoffeeIsAllYouNeed/Sol.git
 cd Sol
 pip install -r requirements.txt
-Rscript -e "install.packages(c('IRkernel', 'ggplot2', 'ggcorrplot'), repos = 'https://cloud.r-project.org'); IRkernel::installspec()"
+Rscript -e "install.packages('IRkernel', repos = 'https://cloud.r-project.org'); IRkernel::installspec()"
 ```
 
 - EDA runs in R: install [R](https://cran.r-project.org) first
 
 **Step 2: Add data**
 
-- Download dataset [here](https://www.kaggle.com/datasets/arashnic/soalr-wind). Add 'labels.csv' and 'solar_wind.csv' to 'data/magnet'
+- Download [dataset](https://zenodo.org/record/8197443)
+- Add public 'solar_wind.csv' and 'dst_labels.csv' to 'data/magnet/public'
+- Add private 'solar_wind.csv' and 'dst_labels.csv' to 'data/magnet/private'
 
 **Step 3: Run**
 
-- Run 'EDA.ipynb', 'prediction.ipynb'
+- Run 'EDA.ipynb' (R kernel)
+- Run 'prediction.ipynb'
 
 ## Live predictions
 
 - **Data source:** [NASA OMNIWeb](https://omniweb.gsfc.nasa.gov/form/dx1.html)
 - **Latest data available:** 12 Nov 2026
+- **Hardware:** Intel Core i5-13450HX CPU (10 cores, 16 threads, 2.4 GHz)
 
 <div align="center">
 

@@ -29,16 +29,16 @@ struct Sol {
 
   std::pair<std::vector<int>, Vec> Predict(const Vec& v, const Vec& bz,
                                            const Vec& bt, const Vec& th) const {
-    std::vector<int> alerts(v.size());
+    std::vector<int> storms(v.size());
     Vec d(v.size());
     for (std::size_t k = 0; k < v.size(); ++k) {
       d[k] = i1 * T1(v[k], bz[k]) / s1_max +
              i2 * T2(v[k], bt[k], th[k]) / s2_max +
              std::exp(-1.0 / tau) * (k ? d[k - 1] : 0.0);
-      alerts[k] = d[k] >= d_th;
+      storms[k] = d[k] >= d_th;
     }
-    return {alerts, d};
+    return {storms, d};
   }
 };
 
-}  // namespace sol
+}

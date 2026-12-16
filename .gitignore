@@ -9,10 +9,12 @@ venv/
 .DS_Store
 Thumbs.db
 
-data/magnet/*
-!data/magnet/.gitkeep
-Sol/results/
+data/magnet/public/*
+data/magnet/private/*
+!data/magnet/public/.gitkeep
+!data/magnet/private/.gitkeep
 data/starlink/*
+sol/results/
 
 target/
 Cargo.lock
@@ -25,5 +27,3 @@ build/
 .Rhistory
 .RData
 .Rproj.user/
-Sol/code/core/sol_code/build/
-Sol/results_per_period/

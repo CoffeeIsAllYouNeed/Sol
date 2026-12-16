@@ -16,5 +16,5 @@ predict_sol <- function(model, x) {
     model$i1 * t[[1]] / model$s_max[1] + model$i2 * t[[2]] / model$s_max[2],
     exp(-1 / model$tau), method = "recursive"
   ))
-  list(alerts = as.integer(d >= model$d_th), d = d)
+  list(storms = as.integer(d >= model$d_th), d = d)
 }
