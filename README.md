@@ -1,7 +1,8 @@
 <p align="center"><img src="images/banner.png" alt="Solar wind and geomagnetic storm" width="100%"></p>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=py,rust,cpp,r&theme=dark" alt="Python, Rust, C++, R" height="40">
+  <img src="https://skillicons.dev/icons?i=py,rust,cpp,c,r&theme=dark" alt="Python, Rust, C++, C, R" height="40">
+  <img src="https://img.shields.io/badge/Ada-02f88c?style=for-the-badge&logo=ada&logoColor=white" alt="Ada" height="40">
 </p>
 
 ## Problem
