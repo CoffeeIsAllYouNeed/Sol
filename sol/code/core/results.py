@@ -107,7 +107,7 @@ def compute(rows, p, repeats=100):
     t0 = time.perf_counter()
     for _ in range(repeats):
         model.predict(rows)
-    return {"FLOPs per hourly forecast": 17,
+    return {"FLOPs per hourly forecast": 19,
             "Time per hourly forecast (s)": scalar, "Private hours": n,
             "Time for all private hours (s)":
                 (time.perf_counter() - t0) / repeats,
@@ -232,8 +232,8 @@ def draw_roc(states, params, path):
 
 def draw_horizon(table, path):
     fig, ax = plt.subplots(figsize=(W, 2.4))
-    for col, color, marker, label in (("Recall", DARK, "o", "Recall"),
-                                      ("F2", LIGHT, "s", "F$_2$ score")):
+    for col, color, marker, label in (("Recall", "#4338ca", "o", "Recall"),
+                                      ("F2", "#6366f1", "s", "F$_2$ score")):
         ax.plot(table["N"], table[col], color=color, lw=1.6, marker=marker,
                 ms=3, label=label)
     ax.set(xlabel="Forecast horizon N (h)", ylabel="Score", ylim=(0, 1),
