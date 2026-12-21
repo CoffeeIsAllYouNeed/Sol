@@ -11,131 +11,91 @@
 
 ## Problem
 
-- The compute needed to forecast the Dst index has been growing every decade, and so has the cost per forecast.
-- NOAA's operational Dst forecast comes from its Geospace model, which runs on a supercomputer; NOAA's weather supercomputers were contracted for 505 million US dollars.
-- State-of-the-art deep learning models need between 72,348 and 3,785,531,938 FLOPs per forecast, and still miss more than half of all storm hours.
-
-## Root cause
-
-- Storm forecasting is approached as an AI problem: more parameters, more input features (the third-ranked MagNet model alone used 186 features).
+- Geomagnetic storms can severely damage satellites, navigation systems, and power grids; on 4 February 2022, a G1 (minor) storm caused 38 of the 49 Starlink satellites launched a day earlier to deorbit.
+- State-of-the-art Dst models need up to 3,785,531,938 FLOPs per forecast, yet forecast storms only a few hours ahead.
 
 ## Solution
 
-- Approach: Geophysics problem. Not an AI problem.
-- Storms are driven by the solar wind speed, the southward interplanetary magnetic field (IMF), the IMF latitude angle and the disturbance already present in the magnetosphere.
+- **Sol Algorithm:** a 4-parameter algorithm comprised of two solar wind–magnetosphere coupling terms, a decay term for the disturbance already present in the magnetosphere, and a storm threshold.
+- **Inputs:** solar wind speed, IMF magnitude, north–south IMF component and IMF latitude angle.
+- **Performance:** 67.7% higher recall and 36.8% higher F2 score than the best of five state-of-the-art models, with 19 FLOPs per forecast, about 3,800 times less compute than the lowest-compute of them.
 
 <details>
 <summary><b>Figure 2: Pearson correlation of the solar wind parameters with Dst</b></summary>
-<p align="center"><img src="images/corr.png" alt="Pearson correlation with Dst" width="70%"></p>
+<p align="center"><img src="images/corr.png" alt="Pearson correlation of the solar wind parameters with Dst" width="60%"></p>
 </details>
 
-- Combined these quantities into the Sol Algorithm, a 4-parameter algorithm that needs 19 FLOPs per forecast:
-
 ```math
-\Large D(t) = i_1 \left( \frac{V^{2} \, B_s}{s_1^{\max}} \right) + i_2 \left( \frac{V^{4} \, B^{2} \, \sin^{2}\theta_{\mathrm{lat}}}{s_2^{\max}} \right) + e^{\left(\dfrac{-1}{\tau}\right)} \, D(t-1)
+D(t)=i_1\frac{V^2 B_s}{s_1^{\max}}+i_2\frac{V^4 B^2\sin^2\theta_{\mathrm{lat}}}{s_2^{\max}}+e^{-1/\tau}D(t-1)
 ```
 
+where:<br>
+$D(t)$&emsp;disturbance magnitude at hour $t$;<br>
+$V$&emsp;solar wind bulk speed (km/s);<br>
+$B_s$&emsp;southward IMF component (nT);<br>
+$B$&emsp;IMF magnitude (nT);<br>
+$\theta_{\mathrm{lat}}$&emsp;IMF latitude angle (GSM);<br>
+$s_1^{\max}, s_2^{\max}$&emsp;normalization factors;<br>
+$i_1, i_2$&emsp;coupling coefficients;<br>
+$\tau$&emsp;ring current decay time (h).
+
+The southward IMF component is
+
 ```math
-\Large B_s = \begin{cases} -B_z, & B_z < 0 \\ 0, & B_z \ge 0 \end{cases} \qquad \hat{y}(t+N) = \mathbb{1}\left[D(t) \ge D_{\mathrm{th}}\right]
+B_s=\begin{cases}-B_z, & B_z<0\\ 0, & \text{otherwise}\end{cases}
 ```
 
-| Symbol | Meaning |
-|:---|:---|
-| $D(t)$ | Disturbance magnitude of the magnetosphere at hour $t$ |
-| $V$ | Solar wind bulk speed (km/s) |
-| $B_s$ | Southward IMF component (nT) |
-| $B$ | IMF magnitude (nT) |
-| $\theta_{\mathrm{lat}}$ | IMF latitude angle (GSM) |
-| $i_1, i_2$ | Coupling coefficients |
-| $s_1^{\max}, s_2^{\max}$ | Normalization factors (maximum of each term on the tuning data) |
-| $\tau$ | Ring current decay time (h) |
-| $D_{\mathrm{th}}$ | Storm threshold |
-| $N$ | Forecast horizon (h) |
+where $B_z$ is the north–south IMF component in GSM coordinates (nT). The forecast of Sol for hour $t+N$ is
 
-- Tuning: Optuna, 1000 trials, seed 42, per period, in steps of 0.01: $i_1, i_2 \in [-1, 1]$, $\tau \in [15, 20]$ h, $D_{\mathrm{th}} \in [0, 20]$, tuned only on the validation hours with Dst > −50 nT
-- Storm label: Dst ≤ −30 nT
+```math
+\hat{y}(t+N)=\mathbb{1}\left[D(t)\ge D_{\mathrm{th}}\right]
+```
+
+where:<br>
+$\hat{y}(t+N)$&emsp;forecast: 1 = storm, 0 = no storm;<br>
+$D_{\mathrm{th}}$&emsp;storm threshold.
 
 ## Results
 
-- Compared with five state-of-the-art models (TriQXNet and the first to fourth ranked models of the [MagNet competition](https://github.com/drivendataorg/magnet-geomagnetic-field)), all retrained on the same data split as Sol.
-- Private data, mean ± standard deviation over the 9 public–private pairs:
-
-<div align="center">
-
-| Model | Recall | F2 score | FLOPs per forecast |
-|:---|:---:|:---:|---:|
-| TriQXNet | 0.414 ± 0.22 | 0.426 ± 0.20 | 24,302,013 |
-| Ali | 0.474 ± 0.20 | 0.482 ± 0.17 | 3,785,531,938 |
-| Trotta | 0.470 ± 0.29 | 0.427 ± 0.22 | 33,463,505 |
-| Medina and Medina | 0.426 ± 0.23 | 0.418 ± 0.23 | 72,348 |
-| Eissa and Amer | 0.410 ± 0.22 | 0.412 ± 0.19 | 2,236,652,607 |
-| **Sol Algorithm** | **0.795 ± 0.11** | **0.659 ± 0.09** | **19** |
-
-</div>
-
-- Sol: 67.7% higher recall and 36.8% higher F2 score than the best of them, with about 3,800 times less compute than the lowest-compute of them.
-- Recall by Dst range: 0.755 ± 0.11 for −50 < Dst ≤ −30 nT, and between 0.962 and 1.000 for all lower Dst ranges.
-
-<details open>
-<summary><b>Figure 4: Benchmark comparison: (a) recall, (b) F2 score, (c) FLOPs per forecast</b></summary>
-<p align="center"><img src="images/bench_combined.png" alt="Benchmark comparison" width="70%"></p>
-</details>
-
-- Languages: identical forecasts in all six languages; run time for a private period, mean ± standard deviation:
-
-<div align="center">
-
-| Language | Run time (ms) | Size (bytes) |
-|:---|:---:|---:|
-| C | **0.371 ± 0.21** | **48** |
-| Rust | 1.136 ± 0.42 | **48** |
-| Ada | 1.294 ± 0.58 | **48** |
-| C++ | 1.311 ± 0.62 | **48** |
-| Python | 2.601 ± 0.82 | 143 |
-| R | 3.208 ± 1.17 | 872 |
-
-</div>
-
-- Tuned parameters:
-
-<div align="center">
-
-| Parameter | train_a | train_b | train_c | Starlink |
-|:---|:---:|:---:|:---:|:---:|
-| τ | 19.58 | 15.01 | 18.26 | 18.80 |
-| i₁ | 0.03 | 0.91 | 0.13 | −0.41 |
-| i₂ | 0.87 | 0.07 | 0.79 | 0.86 |
-| D<sub>th</sub> | 0.02 | 0.34 | 0.04 | 0.41 |
-| s₁<sup>max</sup> | 2.03 × 10⁷ | 1.32 × 10⁷ | 2.26 × 10⁷ | 4.35 × 10⁶ |
-| s₂<sup>max</sup> | 4.14 × 10¹⁴ | 1.88 × 10¹⁴ | 6.14 × 10¹⁴ | 1.93 × 10¹³ |
-
-</div>
-
-- Starlink case study: the G1 (minor) storm that deorbited 38 of the 49 Starlink satellites launched on 3 February 2022 was forecast 24 hours in advance: 29 of 30 storm hours, recall 0.967, F2 score 0.901, 12 false alarms.
-
-<details open>
-<summary><b>Figure 5: Sol forecast of the February 2022 storm, 24 h ahead: (a) Dst, (b) D(t), (c) forecast and outcome</b></summary>
-<p align="center"><img src="images/case24_wide.png" alt="February 2022 storm forecast" width="100%"></p>
-</details>
-
 <details>
-<summary><b>Figure A.1: Dst distribution</b></summary>
-<p align="center"><img src="images/dst_dist.png" alt="Dst distribution" width="70%"></p>
+<summary><b>Table 4: Benchmark results on the private data</b></summary>
+<p align="center"><img src="images/table_bench.png" alt="Benchmark results on the private data" width="80%"></p>
 </details>
-
+<details>
+<summary><b>Figure 4(a): Recall</b></summary>
+<p align="center"><img src="images/bench_recall.png" alt="Recall" width="45%"></p>
+</details>
+<details>
+<summary><b>Figure 4(b): F2 score</b></summary>
+<p align="center"><img src="images/bench_f2.png" alt="F2 score" width="45%"></p>
+</details>
+<details>
+<summary><b>Figure 4(c): FLOPs per forecast</b></summary>
+<p align="center"><img src="images/bench_flops.png" alt="FLOPs per forecast" width="45%"></p>
+</details>
+<details>
+<summary><b>Table 5: Run time and size of Sol by programming language</b></summary>
+<p align="center"><img src="images/table_languages.png" alt="Run time and size of Sol by programming language" width="45%"></p>
+</details>
+<details>
+<summary><b>Table 2: Tuned Sol parameters</b></summary>
+<p align="center"><img src="images/table_params.png" alt="Tuned Sol parameters" width="45%"></p>
+</details>
+<details>
+<summary><b>Figure 5: Sol forecast of the February 2022 storm, 24 h ahead: (a) Dst, (b) D(t), (c) forecast and outcome</b></summary>
+<p align="center"><img src="images/case24_wide.png" alt="Sol forecast of the February 2022 storm, 24 h ahead: (a) Dst, (b) D(t), (c) forecast and outcome" width="90%"></p>
+</details>
 <details>
 <summary><b>Figure A.2: Sol confusion matrix, summed over the nine public–private pairs</b></summary>
-<p align="center"><img src="images/fig_confusion.png" alt="Confusion matrix" width="70%"></p>
+<p align="center"><img src="images/fig_confusion.png" alt="Sol confusion matrix, summed over the nine public–private pairs" width="45%"></p>
 </details>
-
 <details>
 <summary><b>Figure A.3: Sol recall by Dst range</b></summary>
-<p align="center"><img src="images/recall_intensity.png" alt="Sol recall by Dst range" width="70%"></p>
+<p align="center"><img src="images/recall_intensity.png" alt="Sol recall by Dst range" width="45%"></p>
 </details>
-
 <details>
 <summary><b>Figure A.4: Sol recall and F2 score by forecast horizon</b></summary>
-<p align="center"><img src="images/fig_lead_time.png" alt="Sol recall and F2 score by forecast horizon" width="70%"></p>
+<p align="center"><img src="images/fig_lead_time.png" alt="Sol recall and F2 score by forecast horizon" width="45%"></p>
 </details>
 
 ## How to Run
@@ -161,8 +121,8 @@ Rscript -e "install.packages('IRkernel', repos = 'https://cloud.r-project.org');
 
 **Step 3: Run**
 
-- Run 'EDA.ipynb' (R kernel): missing values, Pearson correlation with Dst, Dst distribution
-- Run 'prediction.ipynb': Sol on MagNet public and private data, languages, forecast horizon, confusion matrix, FLOPs per forecast (counted with PyTorch), Starlink case study
+- Run 'EDA.ipynb'
+- Run 'prediction.ipynb'
 
 ## Live predictions
 
