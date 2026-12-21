@@ -6,7 +6,7 @@
   <img src="https://skillicons.dev/icons?i=cpp&theme=dark" alt="C++" height="35">
   <img src="https://skillicons.dev/icons?i=c&theme=dark" alt="C" height="35">
   <img src="https://skillicons.dev/icons?i=r&theme=dark" alt="R" height="35">
-  <img src="images/ada.svg" alt="Ada" height="30">
+  <img src="images/ada.svg" alt="Ada" height="35">
 </p>
 
 ## Problem
