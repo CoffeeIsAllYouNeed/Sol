@@ -6,10 +6,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib import font_manager
-from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
-from matplotlib.ticker import FuncFormatter
-from sklearn.metrics import auc, roc_curve
+from matplotlib.ticker import FuncFormatter, MaxNLocator
 
 from .model_train import SOL, split_data, tune_models
 from .preprocess import FEATURES, THRESHOLD, add_target
@@ -20,17 +18,10 @@ FONT = "Times New Roman" if "Times New Roman" in {
 plt.rcParams.update({"font.family": "serif", "font.serif": [FONT],
                      "font.size": 10, "mathtext.fontset": "stix",
                      "pdf.fonttype": 42})
-W, BAR, WARMUP = 238.25 / 72.27, 0.1571, 24
-LIGHT, DARK, STORM, LIMIT = "#a5b4fc", "#818cf8", "#fecdd3", "#fb7185"
-OUTCOME = {"Storm forecast": "#34d399", "False alarm": "#fcd34d",
-           "Missed storm": "#60a5fa", "Quiet": "#e2e8f0"}
-SHORT = {"Quadratic Discriminant Analysis": "QDA",
-         "Linear Discriminant Analysis": "LDA",
-         "Support Vector Machine": "SVM", "Histogram Gradient Boosting": "HGB",
-         "Bernoulli Naive Bayes": "BNB", "K-Nearest Neighbors": "KNN",
-         "Radius Neighbors": "Radius Neigh.", "Gradient Boosting":
-         "Grad. Boosting", "Logistic Regression": "Logistic Reg.",
-         "Sol Algorithm": "Sol"}
+W, WIDE, WARMUP = 238.25 / 72.27, 494.5 / 72, 24
+LIGHT, DARK, STORM, LIMIT = "#a5b4fc", "#818cf8", "#fecdd3", "#4b5563"
+OUTCOME = {"Storm forecast": "#34d399", "Missed storm": STORM,
+           "False alarm": "#fcd34d", "Quiet": "#e2e8f0"}
 
 
 def score(y=None, a=None, c=None):
@@ -107,11 +98,47 @@ def compute(rows, p, repeats=100):
     t0 = time.perf_counter()
     for _ in range(repeats):
         model.predict(rows)
-    return {"FLOPs per hourly forecast": 19,
+    return {"FLOPs per hourly forecast": count_flops(rows, p),
             "Time per hourly forecast (s)": scalar, "Private hours": n,
             "Time for all private hours (s)":
                 (time.perf_counter() - t0) / repeats,
             "Peak memory (bytes)": peak}
+
+
+def count_flops(rows, p, n=1000):
+    import torch
+    from torch.utils._python_dispatch import TorchDispatchMode
+
+    skip = {"detach", "clone", "copy_", "empty", "zeros", "lift_fresh",
+            "_to_copy", "select", "slice", "view", "alias", "unsqueeze",
+            "squeeze", "t", "expand", "stack", "cat", "item",
+            "_local_scalar_dense"}
+
+    class CountOps(TorchDispatchMode):
+        def __init__(self):
+            super().__init__()
+            self.total = 0
+
+        def __torch_dispatch__(self, func, types, args=(), kwargs=None):
+            out = func(*args, **(kwargs or {}))
+            if func.overloadpacket.__name__ not in skip:
+                self.total += out.numel() if isinstance(out, torch.Tensor) \
+                    else 1
+            return out
+
+    v, bz, bt, th = (torch.tensor(rows[c].to_numpy()[:n], dtype=torch.float64)
+                     for c in FEATURES)
+    decay, state = np.exp(-1 / p["tau"]), torch.zeros((), dtype=torch.float64)
+    counter = CountOps()
+    with counter:
+        for k in range(len(v)):
+            t1 = v[k] * v[k] * torch.clamp_min(-bz[k], 0.0)
+            t2 = torch.pow(v[k] * v[k] * bt[k] * torch.sin(
+                th[k] * np.pi / 180.0), 2)
+            state = (p["i1"] * t1 / p["s1_max"] + p["i2"] * t2 / p["s2_max"]
+                     + decay * state)
+            _ = state >= p["d_th"]
+    return round(counter.total / len(v))
 
 
 def save(fig, path):
@@ -120,75 +147,9 @@ def save(fig, path):
     plt.close(fig)
 
 
-def draw_bars(private, public, column, xlabel, path, ascending=False,
-              log=False, integer=False, xmax=None):
-    models = "Sol Algorithm" in private.index
-    private, public = private.rename(index=SHORT), public.rename(index=SHORT)
-    order = private[column].sort_values(ascending=ascending).index
-    height = 7.0 if models else 2.2
-    while True:
-        fig, ax = plt.subplots(figsize=(W, height))
-        y, h = np.arange(len(order)), 0.42
-        for shift, data, dark in ((-h / 2, private, True),
-                                  (h / 2, public, False)):
-            v = data.loc[order, column].to_numpy()
-            e = data.loc[order, f"{column} std"].fillna(0).to_numpy()
-            colors = [(DARK if dark else LIGHT) if m == "Sol" or not models
-                      else ("#64748b" if dark else "#94a3b8") for m in order]
-            ax.barh(y + shift, v, height=h, color=colors, linewidth=0,
-                    **({"xerr": [np.minimum(e, v * 0.999) if log else e, e],
-                        "error_kw": {"ecolor": "black",
-                                     "elinewidth": 0.6 if models else 0.8,
-                                     "capsize": 1.5 if models else 2}}
-                       if e.any() else {}))
-            for k, (a, b) in enumerate(zip(v, e)):
-                text = (next((f"{a / d:.1f}{s}" for d, s in ((1e9, "G"),
-                        (1e6, "M"), (1e3, "K")) if a >= d), f"{a:.0f}")
-                        if integer else f"{a:.3f}")
-                ax.annotate(text, (a + b, k + shift),
-                            xytext=(2 if models else 4, 0),
-                            textcoords="offset points", va="center")
-        ax.set_yticks(y, order)
-        ax.set_ylim(len(order) - 0.45, -0.55)
-        if not models:
-            ax.set_xlim(0, xmax)
-        elif log:
-            ax.set_xscale("log")
-            ax.set_xlim(*((50, 1e11) if integer else (2e-4, 1e3)))
-            ax.set_xticks([1e2, 1e4, 1e6, 1e8, 1e10] if integer
-                          else [1e-3, 1e-1, 1e1])
-        else:
-            ax.set_xlim(0, 1.1)
-            ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0],
-                          ["0", "0.25", "0.50", "0.75", "1.00"])
-        ax.set_xlabel(xlabel)
-        blank = lambda t: Line2D([], [], linestyle="none", label=t)
-        ax.legend(handles=[blank("Public:"), blank("Private:"),
-                           Patch(color=LIGHT, label="Sol"),
-                           Patch(color=DARK, label="Sol"),
-                           Patch(color="#94a3b8", label="Others"),
-                           Patch(color="#64748b", label="Others")] if models
-                  else [Patch(color=LIGHT, label="Public data"),
-                        Patch(color=DARK, label="Private data")],
-                  loc="lower center", bbox_to_anchor=(0.5, 1.0),
-                  ncol=3 if models else 2, frameon=False,
-                  **({"handlelength": 1.2, "handletextpad": 0.3,
-                      "columnspacing": 0.8, "borderaxespad": 0.2,
-                      "labelspacing": 0.2} if models else
-                     {"handlelength": 1.4, "handletextpad": 0.4,
-                      "columnspacing": 1.2, "borderaxespad": 0.3}))
-        fig.tight_layout(pad=0.2)
-        fig.canvas.draw()
-        bar = ax.patches[0].get_window_extent().height / fig.dpi
-        if abs(bar - BAR) <= 0.002:
-            return save(fig, path)
-        plt.close(fig)
-        height += (BAR - bar) / bar * height * 0.9
-
-
 def draw_confusion(c, path):
     n = sum(c[k] for k in ("TP", "FP", "FN", "TN"))
-    fig, ax = plt.subplots(figsize=(237.36 / 72, 187.2 / 72))
+    fig, ax = plt.subplots(figsize=(W, 165 / 72))
     for k, x, y, color in (("TP", 0, 1, DARK), ("FP", 1, 1, LIGHT),
                            ("FN", 0, 0, LIGHT), ("TN", 1, 0, "#e0e7ff")):
         ax.add_patch(Rectangle((x + 0.02, y + 0.02), 0.96, 0.96, color=color,
@@ -207,31 +168,8 @@ def draw_confusion(c, path):
     save(fig, path)
 
 
-def draw_roc(states, params, path):
-    fig, ax = plt.subplots(figsize=(237.36 / 72, 216 / 72))
-    areas = {}
-    for s, color in zip(sorted(params), ("#a5b4fc", "#6366f1", "#4338ca")):
-        y, d = (np.concatenate([x[k][x[0].index >= WARMUP] if k else
-                                x[0]["storm"][x[0].index >= WARMUP]
-                                for (a, _), x in states.items() if a == s])
-                for k in (0, 1))
-        fpr, tpr, _ = roc_curve(y, d)
-        areas[s] = auc(fpr, tpr)
-        point = score(y, d >= params[s]["d_th"])
-        ax.plot(fpr, tpr, color=color, lw=1.4,
-                label=f"{s.replace('_', ' ')} (AUC {areas[s]:.2f})")
-        ax.plot(point["False alarm rate"], point["Recall"], "o",
-                color="black", ms=3.5, zorder=3)
-    ax.set(xlabel="False alarm rate", ylabel="Recall", xlim=(0, 1),
-           ylim=(0, 1.01))
-    ax.legend(loc="lower right", frameon=False, fontsize=9)
-    fig.tight_layout(pad=0.3)
-    save(fig, path)
-    return areas
-
-
 def draw_horizon(table, path):
-    fig, ax = plt.subplots(figsize=(W, 2.4))
+    fig, ax = plt.subplots(figsize=(W, 140 / 72))
     for col, color, marker, label in (("Recall", "#4338ca", "o", "Recall"),
                                       ("F2", "#6366f1", "s", "F$_2$ score")):
         ax.plot(table["N"], table[col], color=color, lw=1.6, marker=marker,
@@ -244,114 +182,66 @@ def draw_horizon(table, path):
     save(fig, path)
 
 
-def draw_timeline(times, dst, d, d_th, storm, forecast, path, size,
-                  labels, launch=None, fontsize=10):
-    case = launch is not None
-    fig, axes = plt.subplots(3, 1, figsize=(W, size[0]), sharex=True,
-                             gridspec_kw={"height_ratios": size[1],
-                                          "hspace": size[2]})
-    half = pd.Timedelta(minutes=30) if case else 0.5
-    masks = dict(zip(OUTCOME, (storm & forecast, ~storm & forecast,
-                               storm & ~forecast, ~storm & ~forecast)))
-    for ax in axes:
-        for key, mask in masks.items():
-            for t in times[mask & (storm if ax is not axes[2] else True)]:
-                ax.axvspan(t - half, t + half, lw=0, color=STORM
-                           if ax is not axes[2] else OUTCOME[key])
-        if case:
-            ax.axvline(launch, color="0.35", ls=":", lw=0.8)
-    lines = [axes[0].plot(*dst, color="black", lw=0.8, label="Observed Dst")[0],
-             axes[0].axhline(THRESHOLD, color=LIMIT, ls="--", lw=0.8,
-                             label=labels[0])]
-    axes[1].plot(*d, color="#3730a3", lw=0.8, label=labels[1])
-    axes[1].axhline(d_th, color="#f59e0b", ls="--", lw=0.8,
-                    label=f"$D_{{\\mathrm{{th}}}}$ = {d_th:.2f}")
-    axes[0].set_ylabel("Dst (nT)")
-    axes[1].set_ylabel("$D(t)$")
-    axes[2].set(yticks=[], ylabel="Forecast", xlabel=labels[2],
-                xlim=(times.min() if case else dst[0].min(), times.max()))
-    where = ({"loc": "lower right", "bbox_to_anchor": (1, 1),
-              "borderaxespad": 0.1, "ncol": 2} if case else
-             {"loc": "lower center", "bbox_to_anchor": (0.5, 1.0)})
-    axes[0].legend(handles=lines + [Patch(color=STORM, label="Storm hours")],
-                   frameon=False, fontsize=fontsize, handlelength=1.0,
-                   columnspacing=0.6, **({**where, "handletextpad": 0.4,
-                                          "labelspacing": 0.15} if case
-                                         else {**where, "ncol": 3}))
-    axes[1].legend(frameon=False, fontsize=fontsize,
-                   **({**where, "handlelength": 1.2, "columnspacing": 0.8}
-                      if case else {**where, "ncol": 2}))
-    counts = {k: int(m.sum()) for k, m in masks.items()}
-    fig.legend(handles=[Patch(color=OUTCOME[k], label=f"{k} ({v} h)")
-                        for k, v in counts.items()], loc="lower center",
-               ncol=2, frameon=False, fontsize=fontsize, handlelength=1.0,
-               columnspacing=0.6, **({"handletextpad": 0.4,
-                                      "bbox_to_anchor": (0.5, 0)} if case
-                                     else {}))
-    if case:
-        axes[0].text(launch + pd.Timedelta(hours=2), 0.80, "Launch",
-                     va="bottom", transform=axes[0].get_xaxis_transform())
-        axes[2].xaxis.set_major_locator(mdates.DayLocator())
-        axes[2].xaxis.set_major_formatter(FuncFormatter(
-            lambda x, _: str(mdates.num2date(x).day)))
-        for i, ax in enumerate(axes):
-            ax.text(-0.2, 1.04, f"({'abc'[i]})", transform=ax.transAxes,
-                    fontweight="bold", va="bottom")
-    fig.subplots_adjust(left=0.17, right=0.95 if case else 0.97, top=0.93,
-                        bottom=0.2)
-    save(fig, path)
-    return counts
+def draw_spans(ax, times, mask, color):
+    hours = pd.Series(times[mask]).reset_index(drop=True)
+    half = pd.Timedelta(minutes=30)
+    for _, run in hours.groupby(
+            (hours.diff() > pd.Timedelta(hours=1)).cumsum()):
+        ax.axvspan(run.iloc[0] - half, run.iloc[-1] + half, color=color, lw=0)
 
 
-def draw_storm(states, params, path, target=-150):
-    found = []
-    for (_, t), (rows, _) in states.items():
-        dst = rows["dst"].to_numpy()
-        quiet = np.flatnonzero(dst > THRESHOLD)
-        found += [(abs(dst[i] - target), t, i) for i in
-                  np.flatnonzero((dst <= -100) & (dst >= -200))
-                  if 96 <= i <= len(dst) - 96 and (quiet < i).any()
-                  and (quiet > i).any() and dst[quiet[quiet < i][-1] + 1:
-                                               quiet[quiet > i][0]].min()
-                  == dst[i]]
-    found = found or [(0, t, 96 + int(np.argmin(r["dst"].to_numpy()[96:-96])))
-                      for (_, t), (r, _) in states.items() if len(r) > 192]
-    _, test, i = min(found, key=lambda f: f[0])
-    source = max((s for s, t in states if t == test), key=lambda s: score(
-        states[s, test][0]["storm"][WARMUP:],
-        states[s, test][1][WARMUP:] >= params[s]["d_th"])["F2"])
-    rows, d = states[source, test]
-    hours = ((rows["timedelta"] - rows["timedelta"][i]).dt.total_seconds()
-             / 3600).to_numpy()
-    win = np.abs(hours) <= 72
-    counts = draw_timeline(
-        hours[win] + 1, (hours[win], rows["dst"].to_numpy()[win]),
-        (hours[win] + 1, d[win]),
-        params[source]["d_th"], rows["storm"].to_numpy()[win].astype(bool),
-        d[win] >= params[source]["d_th"], path, (4.6, [1.2, 1.2, 0.35], 0.6),
-        (f"−{abs(THRESHOLD)} nT", "$D(t)$", "Hours from Dst minimum"),
-        fontsize=9)
-    return {"Test": test, "Train": source, "Minimum Dst (nT)":
-            float(rows["dst"][i]), **counts}
-
-
-def draw_case(case, wind, forecast, d, d_th, launch, path, horizon=24):
-    view = pd.DataFrame({"time": pd.date_range(case["time"].min().normalize(),
-                                               case["time"].max(), freq="h")})
-    truth = case.set_index("time")["dst"]
+def draw_case(case, wind, forecast, d, d_th, path, horizon=24):
+    truth = case.set_index("time")["dst"].dropna()
     issued = pd.DataFrame({"time": wind["time"] + pd.Timedelta(hours=horizon),
                            "d": d, "forecast": np.asarray(forecast, bool)})
-    issued = issued[issued["time"].isin(truth.dropna().index)]
-    view = view.merge(issued, on="time", how="left")
-    known = view["forecast"].notna()
-    storm = (view["time"].map(truth) <= THRESHOLD) & known
-    counts = draw_timeline(
-        view["time"][known].reset_index(drop=True),
-        (view["time"], view["time"].map(truth)),
-        (view["time"], view["d"].interpolate(limit=1, limit_area="inside")),
-        d_th, storm[known].to_numpy(),
-        view["forecast"][known].astype(bool).to_numpy(), path,
-        (5.0, [1.15, 1.15, 0.4], 0.7),
-        (f"Threshold (−{abs(THRESHOLD)} nT)", "Sol disturbance $D(t)$",
-         f"Day of {issued['time'].min():%B %Y} (UTC)"), launch)
+    issued = issued[issued["time"].isin(truth.index)]
+    view = pd.DataFrame({"time": pd.date_range(issued["time"].min(),
+                                               issued["time"].max(), freq="h")})
+    view = view[view["time"].isin(truth.index)].merge(
+        issued, on="time", how="left").reset_index(drop=True)
+    times, dst = view["time"], view["time"].map(truth).to_numpy()
+    alert = view["forecast"].fillna(False).astype(bool).to_numpy()
+    storm = dst <= THRESHOLD
+    masks = dict(zip(OUTCOME, (storm & alert, storm & ~alert, ~storm & alert,
+                               ~storm & ~alert)))
+    fig = plt.figure(figsize=(WIDE, 226 / 72))
+    axes = [fig.add_axes([75 / 494.5, 1 - b / 226, 410 / 494.5, (b - t) / 226])
+            for t, b in ((16, 72), (94, 150), (172, 196))]
+    for ax in axes[:2]:
+        draw_spans(ax, times, storm, STORM)
+    for key, mask in masks.items():
+        draw_spans(axes[2], times, mask, OUTCOME[key])
+    lines = [axes[0].plot(times, dst, color="black", lw=0.8,
+                          label="Observed Dst")[0],
+             axes[0].axhline(THRESHOLD, color=LIMIT, ls="--", lw=0.8,
+                             label=f"Threshold (−{abs(THRESHOLD)} nT)")]
+    axes[1].plot(times, view["d"].interpolate(limit=1, limit_area="inside"),
+                 color="black", lw=0.8, label="Sol disturbance $D(t)$")
+    axes[1].axhline(d_th, color=LIMIT, ls="--", lw=0.8,
+                    label=f"$D_{{\\mathrm{{th}}}}$ = {d_th:.2f}")
+    above = {"loc": "lower right", "bbox_to_anchor": (1, 1), "frameon": False,
+             "borderaxespad": 0.1, "handlelength": 1.0, "handletextpad": 0.4,
+             "columnspacing": 0.8}
+    axes[0].legend(handles=lines + [Patch(color=STORM, label="Storm hours")],
+                   ncol=3, **above)
+    axes[1].legend(ncol=2, **above)
+    counts = {k: int(m.sum()) for k, m in masks.items()}
+    axes[2].legend(handles=[Patch(color=OUTCOME[k], label=f"{k} ({v} h)")
+                            for k, v in counts.items()], ncol=4, **above)
+    axes[0].set_yticks([0, THRESHOLD])
+    axes[1].yaxis.set_major_locator(MaxNLocator(nbins=2))
+    axes[0].set_ylabel("Dst (nT)")
+    axes[1].set_ylabel("$D(t)$")
+    axes[2].set(yticks=[], ylabel="Forecast",
+                xlabel=f"Day of {times.min():%B %Y} (UTC)")
+    for i, ax in enumerate(axes):
+        ax.set_xlim(times.min(), times.max())
+        ax.xaxis.set_major_locator(mdates.DayLocator())
+        ax.xaxis.set_major_formatter(FuncFormatter(
+            lambda x, _: str(mdates.num2date(x).day)))
+        ax.tick_params(labelbottom=ax is axes[2])
+        ax.yaxis.set_label_coords(-0.075, 0.5)
+        ax.text(-0.155, 1.0, f"({'abc'[i]})", transform=ax.transAxes,
+                fontweight="bold", va="top")
+    save(fig, path)
     return counts
