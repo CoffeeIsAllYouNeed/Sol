@@ -11,6 +11,7 @@ SOL = "Sol Algorithm"
 SPLIT = (0.70, 0.20, 0.10)
 RANGES = {"i1": (-1.0, 1.0), "i2": (-1.0, 1.0), "tau": (15.0, 20.0)}
 D_TH = np.round(np.arange(0.0, 20.005, 0.01), 2)
+WEAK = -50.0
 
 
 def split_data(df, group=None, ratios=SPLIT):
@@ -32,6 +33,17 @@ def evaluate_predictions(y_true, y_pred):
         "F1-Score": 2 * tp / (2 * tp + fp + fn) if tp else 0.0,
         "F2-Score": 5 * tp / (5 * tp + 4 * fn + fp) if tp else 0.0,
     }
+
+
+def tune_threshold(d, storm, dst, weak=WEAK):
+    keep = np.asarray(dst, float) > weak
+    d, y = np.asarray(d, float)[keep], np.asarray(storm, float)[keep]
+    j, k = np.searchsorted(D_TH, d, side="right"), len(D_TH) + 1
+    alerts = np.bincount(j, minlength=k)[::-1].cumsum()[::-1][1:]
+    hits = np.bincount(j, y, k)[::-1].cumsum()[::-1][1:]
+    total = max(y.sum(), 1)
+    score = (hits / total + 2 * hits / (alerts + total)) / 2
+    return float(D_TH[score.argmax()])
 
 
 def tune_models(df, X=None, models=(SOL,), trials=1000, seed=42):
@@ -57,7 +69,11 @@ def tune_models(df, X=None, models=(SOL,), trials=1000, seed=42):
         direction="maximize", sampler=optuna.samplers.TPESampler(seed=seed)
     )
     study.optimize(score_trial, n_trials=trials)
-    return {SOL: {**study.best_params, **study.best_trial.user_attrs}}
+    for k, v in study.best_params.items():
+        setattr(sol, k, v)
+    d_th = tune_threshold(sol.predict(rows)[1][val], storms,
+                          rows["target"].to_numpy()[val])
+    return {SOL: {**study.best_params, "d_th": d_th}}
 
 
 def train_models(df, params):

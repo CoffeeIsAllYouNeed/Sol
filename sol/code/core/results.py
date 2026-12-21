@@ -9,7 +9,7 @@ from matplotlib import font_manager
 from matplotlib.patches import Patch, Rectangle
 from matplotlib.ticker import FuncFormatter, MaxNLocator
 
-from .model_train import SOL, split_data, tune_models
+from .model_train import SOL, split_data, tune_models, tune_threshold
 from .preprocess import FEATURES, THRESHOLD, add_target
 from .sol_code.sol import Sol
 
@@ -52,6 +52,11 @@ def evaluate(public, private, horizon, trials=1000, params=None):
             seconds[s] = time.perf_counter() - t0
         model = Sol(*(params[s][k] for k in ("i1", "i2", "tau", "d_th")))
         model.fit(part[part["split"] == "train"])
+        rows = part[part["split"] != "test"]
+        val = (rows["split"] == "val").to_numpy()
+        model.d_th = params[s]["d_th"] = tune_threshold(
+            np.asarray(model.predict(rows)[1])[val], rows["storm"][val],
+            rows["target"][val])
         params[s].update(s1_max=model.s1_max, s2_max=model.s2_max)
         for t, rows in tests.items():
             a, d = model.predict(rows)

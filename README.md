@@ -21,7 +21,7 @@
 - Storms are driven by the solar wind speed, the southward interplanetary magnetic field (IMF), the IMF latitude angle and the disturbance already present in the magnetosphere.
 
 <details>
-<summary><b>Figure 2: Pearson correlation with Dst</b></summary>
+<summary><b>Figure 2: Pearson correlation of the solar wind parameters with Dst</b></summary>
 <p align="center"><img src="images/corr.png" alt="Pearson correlation with Dst" width="70%"></p>
 </details>
 
@@ -48,7 +48,7 @@
 | $D_{\mathrm{th}}$ | Storm threshold |
 | $N$ | Forecast horizon (h) |
 
-- Tuning: Optuna, 1000 trials, seed 42, per period, in steps of 0.01: $i_1, i_2 \in [-1, 1]$, $\tau \in [15, 20]$ h, $D_{\mathrm{th}} \in [0, 20]$
+- Tuning: Optuna, 1000 trials, seed 42, per period, in steps of 0.01: $i_1, i_2 \in [-1, 1]$, $\tau \in [15, 20]$ h, $D_{\mathrm{th}} \in [0, 20]$, tuned only on the validation hours with Dst > −50 nT
 - Storm label: Dst ≤ −30 nT
 
 ## Results
@@ -65,11 +65,12 @@
 | Trotta | 0.470 ± 0.29 | 0.427 ± 0.22 | 33,463,505 |
 | Medina and Medina | 0.426 ± 0.23 | 0.418 ± 0.23 | 72,348 |
 | Eissa and Amer | 0.410 ± 0.22 | 0.412 ± 0.19 | 2,236,652,607 |
-| **Sol Algorithm** | **0.708 ± 0.14** | **0.634 ± 0.10** | **19** |
+| **Sol Algorithm** | **0.795 ± 0.11** | **0.659 ± 0.09** | **19** |
 
 </div>
 
-- Sol: 49.2% higher recall and 31.6% higher F2 score than the best of them, with about 3,800 times less compute than the lowest-compute of them.
+- Sol: 67.7% higher recall and 36.8% higher F2 score than the best of them, with about 3,800 times less compute than the lowest-compute of them.
+- Recall by Dst range: 0.755 ± 0.11 for −50 < Dst ≤ −30 nT, and between 0.962 and 1.000 for all lower Dst ranges.
 
 <details open>
 <summary><b>Figure 4: Benchmark comparison: (a) recall, (b) F2 score, (c) FLOPs per forecast</b></summary>
@@ -100,7 +101,7 @@
 | τ | 19.58 | 15.01 | 18.26 | 18.80 |
 | i₁ | 0.03 | 0.91 | 0.13 | −0.41 |
 | i₂ | 0.87 | 0.07 | 0.79 | 0.86 |
-| D<sub>th</sub> | 0.03 | 0.42 | 0.04 | 0.41 |
+| D<sub>th</sub> | 0.02 | 0.34 | 0.04 | 0.41 |
 | s₁<sup>max</sup> | 2.03 × 10⁷ | 1.32 × 10⁷ | 2.26 × 10⁷ | 4.35 × 10⁶ |
 | s₂<sup>max</sup> | 4.14 × 10¹⁴ | 1.88 × 10¹⁴ | 6.14 × 10¹⁴ | 1.93 × 10¹³ |
 
@@ -109,7 +110,7 @@
 - Starlink case study: the G1 (minor) storm that deorbited 38 of the 49 Starlink satellites launched on 3 February 2022 was forecast 24 hours in advance: 29 of 30 storm hours, recall 0.967, F2 score 0.901, 12 false alarms.
 
 <details open>
-<summary><b>Figure 5: February 2022 storm forecast</b></summary>
+<summary><b>Figure 5: Sol forecast of the February 2022 storm, 24 h ahead: (a) Dst, (b) D(t), (c) forecast and outcome</b></summary>
 <p align="center"><img src="images/case24_wide.png" alt="February 2022 storm forecast" width="100%"></p>
 </details>
 
@@ -119,13 +120,18 @@
 </details>
 
 <details>
-<summary><b>Figure A.2: Confusion matrix</b></summary>
+<summary><b>Figure A.2: Sol confusion matrix, summed over the nine public–private pairs</b></summary>
 <p align="center"><img src="images/fig_confusion.png" alt="Confusion matrix" width="70%"></p>
 </details>
 
 <details>
-<summary><b>Figure A.3: Scores by forecast horizon</b></summary>
-<p align="center"><img src="images/fig_lead_time.png" alt="Scores by forecast horizon" width="70%"></p>
+<summary><b>Figure A.3: Sol recall by Dst range</b></summary>
+<p align="center"><img src="images/recall_intensity.png" alt="Sol recall by Dst range" width="70%"></p>
+</details>
+
+<details>
+<summary><b>Figure A.4: Sol recall and F2 score by forecast horizon</b></summary>
+<p align="center"><img src="images/fig_lead_time.png" alt="Sol recall and F2 score by forecast horizon" width="70%"></p>
 </details>
 
 ## How to Run
@@ -157,14 +163,15 @@ Rscript -e "install.packages('IRkernel', repos = 'https://cloud.r-project.org');
 ## Live predictions
 
 - **Data source:** [NASA OMNIWeb](https://omniweb.gsfc.nasa.gov/form/dx1.html)
-- **Latest data available:** 12 Nov 2026
+- **Latest data available:** 21 Nov 2026
 - **Hardware:** Intel Core i5-13450HX CPU (10 cores, 16 threads, 2.4 GHz)
 
 <div align="center">
 
 | Date | i₁ | i₂ | τ<br>(h) | s₁<sup>max</sup> | s₂<sup>max</sup> | D<sub>th</sub> | D(t) | Time<br>(ms) | Python size<br>(bytes) | Sol:<br>storm? | Correct? |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 01 Nov 2026 | 0.65 | -0.79 | 16.86 | 6.69 × 10⁵ | 5.91 × 10¹¹ | 0.63 | 0.80 | 0.28 | 134 | Yes | ✅ |
-| 08 Nov 2026 | 0.14 | -0.96 | 17.93 | 5.43 × 10⁵ | 1.02 × 10¹² | -0.03 | 0.00 | 0.22 | 134 | Yes | ✅ |
+| 01 Nov 2026 | 0.98 | -0.39 | 19.83 | 1.04 × 10⁷ | 1.23 × 10¹⁴ | 0.05 | 1.07 | 1.37 | 143 | Yes | ✅ |
+| 08 Nov 2026 | 0.87 | -0.14 | 15.00 | 1.04 × 10⁷ | 1.23 × 10¹⁴ | 0.24 | 0.21 | 1.46 | 143 | No | ❌ |
+| 15 Nov 2026 | 0.90 | -0.89 | 18.77 | 2.99 × 10⁶ | 1.04 × 10¹³ | 0.17 | 0.22 | 0.69 | 143 | Yes | ❌ |
 
 </div>
