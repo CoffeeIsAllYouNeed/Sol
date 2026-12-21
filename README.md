@@ -1,11 +1,11 @@
 <p align="center"><img src="images/banner.png" alt="Solar wind and geomagnetic storm" width="100%"></p>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=py&theme=dark" alt="Python" height="30">
-  <img src="https://skillicons.dev/icons?i=rust&theme=dark" alt="Rust" height="30">
-  <img src="https://skillicons.dev/icons?i=cpp&theme=dark" alt="C++" height="30">
-  <img src="https://skillicons.dev/icons?i=c&theme=dark" alt="C" height="30">
-  <img src="https://skillicons.dev/icons?i=r&theme=dark" alt="R" height="30">
+  <img src="https://skillicons.dev/icons?i=py&theme=dark" alt="Python" height="35">
+  <img src="https://skillicons.dev/icons?i=rust&theme=dark" alt="Rust" height="35">
+  <img src="https://skillicons.dev/icons?i=cpp&theme=dark" alt="C++" height="35">
+  <img src="https://skillicons.dev/icons?i=c&theme=dark" alt="C" height="35">
+  <img src="https://skillicons.dev/icons?i=r&theme=dark" alt="R" height="35">
   <img src="images/ada.svg" alt="Ada" height="30">
 </p>
 
@@ -135,7 +135,6 @@ Rscript -e "install.packages('IRkernel', repos = 'https://cloud.r-project.org');
 | Date | i₁ | i₂ | τ<br>(h) | s₁<sup>max</sup> | s₂<sup>max</sup> | D<sub>th</sub> | D(t) | Time<br>(ms) | Python size<br>(bytes) | Sol:<br>storm? | Correct? |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | 01 Nov 2026 | 0.98 | -0.39 | 19.83 | 1.04 × 10⁷ | 1.23 × 10¹⁴ | 0.05 | 1.07 | 1.37 | 143 | Yes | ✅ |
-| 08 Nov 2026 | 0.87 | -0.14 | 15.00 | 1.04 × 10⁷ | 1.23 × 10¹⁴ | 0.24 | 0.21 | 1.46 | 143 | Yes | ✅(close) |
-| 15 Nov 2026 | 0.90 | -0.89 | 18.77 | 2.99 × 10⁶ | 1.04 × 10¹³ | 0.17 | 0.22 | 0.69 | 143 | Yes | ❌ |
+| 08 Nov 2026 | 0.87 | -0.14 | 15.00 | 1.04 × 10⁷ | 1.23 × 10¹⁴ | 0.24 | 0.21 | 1.46 | 143 | No | ❌ |
 
 </div>
