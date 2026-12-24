@@ -138,3 +138,13 @@ Rscript -e "install.packages('IRkernel', repos = 'https://cloud.r-project.org');
 | 08 Nov 2026 | 0.87 | -0.14 | 15.00 | 1.04 × 10⁷ | 1.23 × 10¹⁴ | 0.24 | 0.21 | 1.46 | 143 | No | ❌ |
 
 </div>
+
+## Hourly re-tuning and Starlink case study
+
+`scripts/sol_hourly_retune.py` reproduces the main MagNet results of the paper: initial parameters from Optuna (TPE, 1000 trials, seeds 40, 41 and 42), then tau, i1 and i2 re-tuned every hour by exhaustive grid search on a GPU over the past 720 labelled hours, and D_th re-tuned by exact search from 0 to 20 in steps of 0.01. Run it from the repository root with the MagNet data in `data/magnet/public` and `data/magnet/private`.
+
+`scripts/sol_starlink_case.py` reproduces the February 2022 Starlink case study and Figure 5, using the hourly OMNI file in `data/omni` (1 February 2021 to 8 February 2022).
+
+Both scripts need PyTorch with CUDA, Optuna, NumPy, pandas, SciPy and Matplotlib.
+
+The weekly hindcasts in this repository use the original tuning, in which the parameters are tuned once per period, not the hourly re-tuning used for the results in the paper.
