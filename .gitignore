@@ -9,11 +9,6 @@ venv/
 .DS_Store
 Thumbs.db
 
-data/magnet/public/*
-data/magnet/private/*
-!data/magnet/public/.gitkeep
-!data/magnet/private/.gitkeep
-data/starlink/*
 sol/results/
 
 target/
