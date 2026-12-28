@@ -1,4 +1,4 @@
-<p align="center"><img src="images/geomagnetic_storm_LEO.png" alt="LEO Geomagnetic storm diagram" width="100%"></p>
+<p align="center"><img src="images/leo_geomagnetic_storm.png" alt="LEO Geomagnetic storm diagram" width="100%"></p>
 
 ## Sol algorithm
 
