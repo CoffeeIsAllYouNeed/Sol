@@ -15,6 +15,4 @@ def load_data(
     else: 
         data = pd.read_csv(file_path)
 
-    return data 
-
-        
+    return data        
