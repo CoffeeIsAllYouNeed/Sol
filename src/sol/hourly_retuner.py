@@ -26,8 +26,8 @@ def find_label_ends(
         horizon: int = HORIZON
     ) -> np.ndarray:
 
-    times = time.to_numpy(dtype="datetime64[ns]")
-    known = (time - pd.Timedelta(hours=horizon)).to_numpy(dtype="datetime64[ns]")
+    times = time.to_numpy()
+    known = (time - pd.Timedelta(hours=horizon)).to_numpy()
 
     return np.searchsorted(times, known, side="right")
 
@@ -63,6 +63,7 @@ def retune_hourly(
                            + decay_filter(initial["i2"] * term_2, initial["tau"]))
     disturbance = np.full(len(term_1), np.nan)
     d_th = np.full(len(term_1), np.nan)
+    current = None
 
     for row in rows:
         end = int(label_ends[row])
@@ -73,8 +74,13 @@ def retune_hourly(
         weak = target[hours] > WEAK_STORM_LIMIT
 
         if len(hours) < window or storm[hours][weak].sum() == 0:
-            disturbance[row] = initial_disturbance[row]
-            d_th[row] = initial["d_th"]
+            if current is None:
+                disturbance[row] = initial_disturbance[row]
+                d_th[row] = initial["d_th"]
+            else:
+                tau_index, i1, i2, threshold = current
+                disturbance[row] = i1 * filtered_1[tau_index, row] + i2 * filtered_2[tau_index, row]
+                d_th[row] = threshold
             continue
 
         index = torch.tensor(hours, device=device)
@@ -98,7 +104,8 @@ def retune_hourly(
         window_disturbance = i1 * filtered_1[tau_index, hours] + i2 * filtered_2[tau_index, hours]
         weak_scores = score_thresholds(window_disturbance[weak], storm[hours][weak].astype(bool), THRESHOLDS)
 
+        current = (tau_index, i1, i2, float(THRESHOLDS[np.argmax(weak_scores)]))
         disturbance[row] = i1 * filtered_1[tau_index, row] + i2 * filtered_2[tau_index, row]
-        d_th[row] = float(THRESHOLDS[np.argmax(weak_scores)])
+        d_th[row] = current[3]
 
     return disturbance, d_th
