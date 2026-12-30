@@ -27,5 +27,12 @@ def test_predict_gives_one_alert_per_hour():
     assert set(np.unique(storms)) <= {0, 1}
 
 
+def test_same_seed_gives_same_parameters():
+    X, y = make_data()
+    first = Sol(n_trials=5, seed=42).fit(X, y).params_
+    second = Sol(n_trials=5, seed=42).fit(X, y).params_
+    assert first == second
+
+
 def test_version_is_read():
     assert __version__ == "0.1.1"
