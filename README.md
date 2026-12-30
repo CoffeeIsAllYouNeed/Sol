@@ -13,3 +13,21 @@ Sol algorithm can forecast geomagnetic storms WITH:
 - high accuracy.
 - long time window (optimal performance upto 12+ hours).
 - low compute (doesn't need a GPU).
+
+## Structure
+
+```
+src/
+├── sol/                Sol forecaster, tuner and hourly re-tuner
+└── research/
+    ├── utils/          shared loading, splitting, scoring and plotting
+    ├── magnet/         Sol and the 5 benchmark models on the MagNet data
+    └── starlink/       February 2022 Starlink case study on OMNI data
+notebooks/
+├── EDA.ipynb           data analysis figures
+└── prediction.ipynb    results, tables and figures
+```
+
+## Usage
+
+Put the MagNet data in `data/magnet/public` and `data/magnet/private`, and the OMNI file in `data/omni`, then run `notebooks/EDA.ipynb` and `notebooks/prediction.ipynb`.
