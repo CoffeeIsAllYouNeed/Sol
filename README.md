@@ -10,20 +10,6 @@ Sol algorithm can forecast geomagnetic storms WITH:
 - long time window (optimal performance upto 12+ hours).
 - low compute (doesn't need a GPU).
 
-## Structure
-
-```
-python-package/         Sol Python package
-src/research/
-├── utils/              shared loading, splitting, scoring and plotting
-├── magnet/             Sol and the 5 benchmark models on the MagNet data
-├── starlink/           February 2022 Starlink case study
-└── hindcast/           daily OMNI hindcasts
-notebooks/              EDA and prediction notebooks
-tests/                  pytest tests
-demo/                   sample data and data guide
-```
-
 ## Reproduce the research
 
 - Setup: `pip install -r requirements.txt`
