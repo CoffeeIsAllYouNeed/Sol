@@ -6,6 +6,7 @@ joblib>=1.4
 optuna>=4.0
 matplotlib>=3.9
 torch>=2.2
+-e ./python-package
 tensorflow>=2.14,<2.16
 lightgbm>=4.0
 pennylane==0.34.0
