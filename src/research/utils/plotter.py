@@ -10,6 +10,8 @@ from matplotlib import font_manager
 from matplotlib.patches import Patch, Rectangle
 from matplotlib.ticker import FuncFormatter
 
+from .constants import STORM_THRESHOLD
+
 FONT = "Times New Roman" if "Times New Roman" in {
     font.name for font in font_manager.fontManager.ttflist} else "Liberation Serif"
 
@@ -24,7 +26,6 @@ plt.rcParams.update({
 COLUMN_WIDTH = 238.25 / 72.27
 CASE_SIZE = (7.0, 5.6)
 SOL_NAME = "Sol"
-STORM_THRESHOLD = -30
 
 SOL_COLOR = "#818cf8"
 BENCHMARK_COLOR = "#a5b4fc"
