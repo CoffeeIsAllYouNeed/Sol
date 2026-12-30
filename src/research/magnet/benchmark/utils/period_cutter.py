@@ -1,7 +1,7 @@
 import pandas as pd
 
-TUNE_FRACTION = 0.7
-VALIDATION_FRACTION = 0.2
+TUNE_PERCENT = 70
+VALIDATION_PERCENT = 20
 
 
 def cut_period(
@@ -11,8 +11,8 @@ def cut_period(
 
     hours = dst_labels[dst_labels.index.get_level_values("period") == period]
     hours = hours.index.get_level_values("timedelta").sort_values()
-    tune_end = int(len(hours) * TUNE_FRACTION)
-    validation_end = int(len(hours) * (TUNE_FRACTION + VALIDATION_FRACTION))
+    tune_end = len(hours) * TUNE_PERCENT // 100
+    validation_end = len(hours) * (TUNE_PERCENT + VALIDATION_PERCENT) // 100
 
     return hours[tune_end - 1], hours[validation_end - 1]
 
