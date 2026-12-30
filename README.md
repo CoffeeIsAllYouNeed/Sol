@@ -17,17 +17,35 @@ Sol algorithm can forecast geomagnetic storms WITH:
 ## Structure
 
 ```
-src/
-├── sol/                Sol forecaster, tuner and hourly re-tuner
-└── research/
-    ├── utils/          shared loading, splitting, scoring and plotting
-    ├── magnet/         Sol and the 5 benchmark models on the MagNet data
-    └── starlink/       February 2022 Starlink case study on OMNI data
-notebooks/
-├── EDA.ipynb           data analysis figures
-└── prediction.ipynb    results, tables and figures
+python-package/         Sol Python package
+src/research/
+├── utils/              shared loading, splitting, scoring and plotting
+├── magnet/             Sol and the 5 benchmark models on the MagNet data
+├── starlink/           February 2022 Starlink case study
+└── hindcast/           daily OMNI hindcasts
+notebooks/              EDA and prediction notebooks
+tests/                  pytest tests
+demo/                   sample data and data guide
 ```
 
-## Usage
+## Reproduce the research
 
-Put the MagNet data in `data/magnet/public` and `data/magnet/private`, and the OMNI file in `data/omni`, then run `notebooks/EDA.ipynb` and `notebooks/prediction.ipynb`.
+- Setup: `pip install -r requirements.txt`
+- Data: see [demo/README.md](demo/README.md)
+- Run: `notebooks/EDA.ipynb`, then `notebooks/prediction.ipynb`
+
+## Use the Sol package
+
+- Install: `pip install "sol-algorithm[tuning] @ git+https://github.com/CoffeeIsAllYouNeed/Sol#subdirectory=python-package"`
+- Use:
+
+```python
+from sol import Sol
+
+model = Sol(horizon=24).fit(X, y)
+storms = model.predict(X_new)
+```
+
+## OMNI hindcast
+
+- Daily hindcasts on recent OMNI data: [HINDCAST.md](HINDCAST.md)
