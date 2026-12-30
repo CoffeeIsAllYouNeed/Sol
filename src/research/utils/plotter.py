@@ -9,6 +9,7 @@ import pandas as pd
 from matplotlib import font_manager
 from matplotlib.patches import Patch, Rectangle
 from matplotlib.ticker import FuncFormatter
+from scipy.stats import gaussian_kde
 
 from .constants import STORM_THRESHOLD
 
@@ -39,6 +40,12 @@ SPEED_COLOR = "#ee7733"
 BZ_COLOR = "#009988"
 DST_COLOR = "#cc3311"
 DISTURBANCE_COLOR = "#0077bb"
+
+CORRELATION_SIZE = (237.943 / 72, 202.56 / 72)
+DISTRIBUTION_HEIGHT = 194.4 / 72
+DISTRIBUTION_COLOR = "orange"
+THRESHOLD_COLOR = "red"
+DISTRIBUTION_BINS = 50
 
 CASE_START = "2022-02-03 08:00"
 CASE_END = "2022-02-05 11:00"
@@ -313,4 +320,53 @@ def draw_case_study(
                   bbox_to_anchor=(0.53, 1.0), frameon=False, fontsize=8.5, handlelength=1.4,
                   borderaxespad=0.2)
 
+    save_figure(figure, path)
+
+
+def plot_correlation(
+        correlation: pd.DataFrame,
+        path: str | Path
+    ) -> None:
+
+    figure, axis = plt.subplots(figsize=CORRELATION_SIZE)
+    image = axis.imshow(correlation.to_numpy(dtype=float), cmap="Spectral", vmin=-1, vmax=1)
+    positions = np.arange(len(correlation))
+
+    axis.set_xticks(positions, correlation.columns, rotation=90)
+    axis.set_yticks(positions, correlation.index)
+    axis.set_xticks(positions[:-1] + 0.5, minor=True)
+    axis.set_yticks(positions[:-1] + 0.5, minor=True)
+    axis.grid(which="minor", color="white", linewidth=0.5)
+    axis.tick_params(which="both", length=0)
+    axis.spines[:].set_visible(False)
+
+    colorbar = figure.colorbar(image, ax=axis, ticks=[-1, -0.5, 0, 0.5, 1], fraction=0.046, pad=0.04)
+    colorbar.outline.set_visible(False)
+
+    figure.tight_layout(pad=0.3)
+    save_figure(figure, path)
+
+
+def plot_dst_distribution(
+        dst: np.ndarray,
+        path: str | Path
+    ) -> None:
+
+    dst = np.asarray(dst, dtype=float)
+    dst = dst[np.isfinite(dst)]
+    bins = np.linspace(dst.min(), dst.max(), DISTRIBUTION_BINS + 1)
+
+    figure, axis = plt.subplots(figsize=(COLUMN_WIDTH, DISTRIBUTION_HEIGHT))
+    counts, _, _ = axis.hist(dst, bins=bins, color=DISTRIBUTION_COLOR, alpha=0.5, edgecolor="black", linewidth=0.2)
+
+    grid = np.linspace(dst.min(), dst.max(), 1000)
+    axis.plot(grid, gaussian_kde(dst)(grid) * len(dst) * (bins[1] - bins[0]), color=DISTRIBUTION_COLOR, linewidth=1)
+    axis.axvline(STORM_THRESHOLD, color=THRESHOLD_COLOR, linestyle="--", linewidth=0.8)
+    axis.text(STORM_THRESHOLD - 8, counts.max() * 0.52, "Dst \u2264 \u221230 nT", color=THRESHOLD_COLOR, ha="right")
+
+    axis.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:,.0f}"))
+    axis.set_xlabel("Dst (nT)")
+    axis.set_ylabel("Frequency")
+
+    figure.tight_layout(pad=0.3)
     save_figure(figure, path)
