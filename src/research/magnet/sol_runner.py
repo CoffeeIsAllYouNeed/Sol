@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 
 from sol.forecaster import forecast_disturbance
-from sol.hyperparameter_tuner import N_TRIALS, tune_sol
+from sol.hourly_retuner import find_label_ends, retune_hourly
+from sol.hyperparameter_tuner import N_TRIALS, calculate_terms, tune_sol
 
 from ..utils.constants import STORM_THRESHOLD, WARM_UP_HOURS
 from ..utils.data_loader import load_data
@@ -59,9 +60,26 @@ def tune_periods(
     return params
 
 
+def forecast_retuned(
+        rows: pd.DataFrame,
+        params: dict[str, float],
+        horizon: int = HORIZON
+    ) -> np.ndarray:
+
+    term_1, term_2 = calculate_terms(rows)
+    target = rows["target"].to_numpy(dtype=float)
+    disturbance, d_th = retune_hourly(term_1 / params["s1_max"], term_2 / params["s2_max"],
+                                      (target <= STORM_THRESHOLD).astype(float), target,
+                                      find_label_ends(rows["timedelta"], horizon), params,
+                                      np.arange(len(rows)))
+    return disturbance >= d_th
+
+
 def evaluate_periods(
         private: pd.DataFrame,
-        params: dict[str, dict[str, float]]
+        params: dict[str, dict[str, float]],
+        retune: bool = False,
+        horizon: int = HORIZON
     ) -> tuple[pd.DataFrame, pd.DataFrame]:
 
     results, ranges = [], []
@@ -71,7 +89,10 @@ def evaluate_periods(
             rows = rows.reset_index(drop=True)
             keep = np.arange(len(rows)) >= WARM_UP_HOURS
             target = rows["target"].to_numpy(dtype=float)[keep]
-            y_pred = (forecast_disturbance(rows, period_params) >= period_params["d_th"])[keep]
+            if retune:
+                y_pred = forecast_retuned(rows, period_params, horizon)[keep]
+            else:
+                y_pred = (forecast_disturbance(rows, period_params) >= period_params["d_th"])[keep]
             pair = {"train": train, "test": test}
 
             results.append({**pair, **evaluate_forecast(target <= STORM_THRESHOLD, y_pred)})
@@ -94,7 +115,7 @@ def run_sol(
 
     for seed in seeds:
         seed_params = tune_periods(public, seed, horizon, n_trials)
-        seed_results, seed_ranges = evaluate_periods(private, seed_params)
+        seed_results, seed_ranges = evaluate_periods(private, seed_params, retune=True, horizon=horizon)
         results.append(seed_results.assign(seed=seed, model="Sol"))
         ranges.append(seed_ranges.assign(seed=seed))
         params.append(pd.DataFrame(seed_params).T.assign(seed=seed))
