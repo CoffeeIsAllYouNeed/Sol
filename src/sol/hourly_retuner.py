@@ -3,7 +3,9 @@ import pandas as pd
 import torch
 from scipy.signal import lfilter
 
-from ..magnet.hyperparameter_tuner import THRESHOLDS, WEAK_STORM_LIMIT, score_thresholds
+from research.utils.constants import WEAK_STORM_LIMIT
+
+from .hyperparameter_tuner import THRESHOLDS, score_thresholds
 
 WINDOW = 720
 HORIZON = 24
