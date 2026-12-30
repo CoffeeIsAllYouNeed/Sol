@@ -23,7 +23,7 @@ def import_optional(
 
 
 def import_optuna() -> ModuleType:
-    return import_optional("optuna", "tuning")
+    return importlib.import_module("optuna")
 
 
 def import_torch() -> ModuleType:
