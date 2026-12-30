@@ -3,6 +3,11 @@ Sol Change Log
 
 This file records the changes in Sol in reverse chronological order.
 
+## 0.1.1 (2026 Dec 31)
+
+- Optuna is now a core dependency, so pip install geomagcast is enough.
+- PyPI page written like the XGBoost one.
+
 ## 0.1.0 (2026 Dec 30)
 
 - Sol algorithm with Optuna tuning and hourly re-tuning.
