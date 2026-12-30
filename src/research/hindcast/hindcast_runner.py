@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from sol.core import STORM_THRESHOLD, forecast_disturbance
-from sol.training import tune
+from geomagcast.core import STORM_THRESHOLD, forecast_disturbance
+from geomagcast.training import tune
 
 from ..starlink.case_study_runner import FEATURES, load_omni
 from ..starlink.utils.target_builder import HORIZON, build_target
