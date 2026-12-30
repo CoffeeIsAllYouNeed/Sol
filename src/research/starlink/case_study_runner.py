@@ -5,8 +5,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from sol.hourly_retuner import HORIZON, find_label_ends, retune_hourly
-from sol.hyperparameter_tuner import calculate_terms, tune_sol
+from sol.core import calculate_terms
+from sol.training import find_label_ends, retune_hourly
+from sol.training import tune as tune_sol
 
 from ..utils.data_splitter import split_data
 from ..utils.evaluator import evaluate_forecast
@@ -15,7 +16,7 @@ from ..utils.theta_calculator import calculate_theta
 from .utils.case_window_selector import select_case_window
 from .utils.omni_columns_renamer import rename_omni_columns
 from .utils.omni_fill_remover import remove_fill_values
-from .utils.target_builder import build_target
+from .utils.target_builder import HORIZON, build_target
 from .utils.time_builder import build_time
 
 OMNI_COLUMNS = ["year", "doy", "hour", "B_t_nT", "B_x_gsm_nT", "B_y_gsm_nT", "B_z_gsm_nT", "V_kms", "Dst_nT"]
@@ -65,7 +66,7 @@ def run_case_study(
     window = select_case_window(data)
     rows = np.flatnonzero(window)
     disturbance, d_th = retune_hourly(term_1, term_2, data["storm"].to_numpy(dtype=float),
-                                      data["target"].to_numpy(dtype=float), find_label_ends(data["time"]),
+                                      data["target"].to_numpy(dtype=float), find_label_ends(data["time"], HORIZON),
                                       initial, rows)
 
     y_true = data["storm"].to_numpy(dtype=float)[rows]
