@@ -12,3 +12,6 @@ Thumbs.db
 /data/
 /results/
 *.h5
+dist/
+build/
+*.egg-info/
