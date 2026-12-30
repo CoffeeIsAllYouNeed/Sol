@@ -19,7 +19,7 @@ def import_optional(
     try:
         return importlib.import_module(module)
     except ImportError as error:
-        raise ImportError(f"{module} is required here: pip install sol-algorithm[{extra}]") from error
+        raise ImportError(f"{module} is required here: pip install geomagcast[{extra}]") from error
 
 
 def import_optuna() -> ModuleType:
