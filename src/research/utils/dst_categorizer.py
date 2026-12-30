@@ -1,9 +1,11 @@
 import pandas as pd
 
+from .constants import STORM_THRESHOLD
+
 DST_COLUMN_NAME = ["dst"]
-DST_THRESHOLD = -30
+
 
 def categorize_dst(data: pd.DataFrame) -> pd.DataFrame: 
     data = data.copy()
-    data[DST_COLUMN_NAME] = (data[DATA_COLUMN_NAME] <= DST_THRESHOLD).astype(int)
+    data[DST_COLUMN_NAME] = (data[DATA_COLUMN_NAME] <= STORM_THRESHOLD).astype(int)
     return data
