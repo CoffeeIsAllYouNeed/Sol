@@ -1,7 +1,8 @@
 import numpy as np
 import pandas as pd
 
-STORM_THRESHOLD = -30
+from ...utils.constants import STORM_THRESHOLD
+
 HORIZON = 24
 
 
