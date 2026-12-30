@@ -3,9 +3,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from sol.core import calculate_terms, forecast_disturbance
-from sol.training import N_TRIALS, find_label_ends, retune_hourly
-from sol.training import tune as tune_sol
+from geomagcast.core import calculate_terms, forecast_disturbance
+from geomagcast.training import N_TRIALS, find_label_ends, retune_hourly
+from geomagcast.training import tune as tune_sol
 
 from ..utils.constants import STORM_THRESHOLD, WARM_UP_HOURS
 from ..utils.data_loader import load_data
