@@ -5,16 +5,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ..magnet.hyperparameter_tuner import calculate_terms, tune_sol
-from ..magnet.utils.data_splitter import split_data
-from ..magnet.utils.evaluator import evaluate_forecast
-from ..magnet.utils.plotter import plot_case_study
-from .hourly_retuner import HORIZON, find_label_ends, retune_hourly
+from sol.hourly_retuner import HORIZON, find_label_ends, retune_hourly
+from sol.hyperparameter_tuner import calculate_terms, tune_sol
+
+from ..utils.data_splitter import split_data
+from ..utils.evaluator import evaluate_forecast
+from ..utils.plotter import plot_case_study
+from ..utils.theta_calculator import calculate_theta
 from .utils.case_window_selector import select_case_window
 from .utils.omni_columns_renamer import rename_omni_columns
 from .utils.omni_fill_remover import remove_fill_values
 from .utils.target_builder import build_target
-from .utils.theta_calculator import calculate_theta
 from .utils.time_builder import build_time
 
 OMNI_COLUMNS = ["year", "doy", "hour", "B_t_nT", "B_x_gsm_nT", "B_y_gsm_nT", "B_z_gsm_nT", "V_kms", "Dst_nT"]
