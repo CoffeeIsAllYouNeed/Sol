@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from sol.core import calculate_terms
-from sol.training import find_label_ends, retune_hourly
-from sol.training import tune as tune_sol
+from geomagcast.core import calculate_terms
+from geomagcast.training import find_label_ends, retune_hourly
+from geomagcast.training import tune as tune_sol
 
 from ..utils.data_splitter import split_data
 from ..utils.evaluator import evaluate_forecast
