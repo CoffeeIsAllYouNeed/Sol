@@ -1,18 +1,13 @@
 from pathlib import Path
-import pandas as pd 
-import os 
+
+import pandas as pd
 
 
 def load_data(
         file_path: str | Path
-    ) -> pd.Dataframe:
+    ) -> pd.DataFrame:
 
-    file_name, file_extension = os.path.splitext(file_path)
-    
-    if file_extension == ".lst":
-        data = pd.read_fwf(file_path, header=None)
-        data = data.to_csv(filename+".csv",index=False)
-    else: 
-        data = pd.read_csv(file_path)
+    if Path(file_path).suffix == ".lst":
+        return pd.read_csv(file_path, sep=r"\s+", header=None)
 
-    return data        
+    return pd.read_csv(file_path)
