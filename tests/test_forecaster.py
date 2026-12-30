@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from sol.core import forecast_disturbance, forecast_storms
+from geomagcast.core import forecast_disturbance, forecast_storms
 
 PARAMS = {"i1": 1.0, "i2": 1.0, "tau": 20.0, "s1_max": 800000.0, "s2_max": 4.096e11, "d_th": 3.0}
 
