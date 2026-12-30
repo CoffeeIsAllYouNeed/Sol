@@ -9,16 +9,6 @@ venv/
 .DS_Store
 Thumbs.db
 
-sol/results/
-
-target/
-Cargo.lock
-*.o
-*.obj
-*.exe
-*.out
-build/
-
-.Rhistory
-.RData
-.Rproj.user/
+data/
+results/
+*.h5
