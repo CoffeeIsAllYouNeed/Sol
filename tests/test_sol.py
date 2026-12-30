@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from sol import Sol, __version__
+from geomagcast import Sol, __version__
 
 
 def make_data(hours: int = 400) -> tuple[pd.DataFrame, np.ndarray]:
