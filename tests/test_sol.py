@@ -28,4 +28,4 @@ def test_predict_gives_one_alert_per_hour():
 
 
 def test_version_is_read():
-    assert __version__ == "0.1.0"
+    assert __version__ == "0.1.1"
