@@ -18,7 +18,7 @@ Sol algorithm can forecast geomagnetic storms WITH:
 
 ## Use the Sol package
 
-- Install: `pip install geomagcast[tuning]`
+- Install: `pip install geomagcast`
 - Use:
 
 ```python
