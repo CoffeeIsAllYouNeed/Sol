@@ -27,13 +27,13 @@ dependencies = [
     "numpy",
     "scipy",
     "pandas",
+    "optuna>=4.0",
 ]
 
 [project.urls]
 repository = "https://github.com/CoffeeIsAllYouNeed/Sol"
 
 [project.optional-dependencies]
-tuning = ["optuna>=4.0"]
 retuning = ["torch>=2.2"]
 scikit-learn = ["scikit-learn"]
 plotting = ["matplotlib"]
