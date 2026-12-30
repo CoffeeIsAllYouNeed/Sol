@@ -9,6 +9,6 @@ venv/
 .DS_Store
 Thumbs.db
 
-data/
-results/
+/data/
+/results/
 *.h5
