@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "sol-algorithm"
+name = "geomagcast"
 description = "Sol Python Package"
 readme = { file = "README.rst", content-type = "text/x-rst" }
 authors = [
@@ -39,7 +39,7 @@ scikit-learn = ["scikit-learn"]
 plotting = ["matplotlib"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["sol"]
+packages = ["geomagcast"]
 
 [tool.ruff]
 line-length = 88
@@ -51,4 +51,4 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["sol"]
+known-first-party = ["geomagcast"]
