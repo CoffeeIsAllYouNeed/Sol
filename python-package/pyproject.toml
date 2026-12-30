@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sol-algorithm"
+description = "Sol Python Package"
+readme = { file = "README.rst", content-type = "text/x-rst" }
+authors = [
+    { name = "Vrushal More" }
+]
+version = "0.1.0"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+]
+
+[project.urls]
+repository = "https://github.com/CoffeeIsAllYouNeed/Sol"
+
+[project.optional-dependencies]
+tuning = ["optuna>=4.0"]
+retuning = ["torch>=2.2"]
+scikit-learn = ["scikit-learn"]
+plotting = ["matplotlib"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["sol"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+    "I"
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["sol"]
