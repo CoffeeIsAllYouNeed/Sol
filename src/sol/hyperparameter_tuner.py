@@ -7,6 +7,7 @@ from research.utils.constants import STORM_THRESHOLD, WARM_UP_HOURS, WEAK_STORM_
 
 I_RANGE = (-1.0, 1.0)
 TAU_RANGE = (15.0, 20.0)
+STEP = 0.01
 THRESHOLDS = np.round(np.arange(0.0, 20.0 + 0.005, 0.01), 2)
 N_TRIALS = 1000
 HORIZON = 1
@@ -74,9 +75,9 @@ def tune_sol(
     end = len(term_1) - horizon
 
     def objective(trial: optuna.Trial) -> float:
-        i1 = trial.suggest_float("i1", *I_RANGE)
-        i2 = trial.suggest_float("i2", *I_RANGE)
-        tau = trial.suggest_float("tau", *TAU_RANGE)
+        i1 = trial.suggest_float("i1", *I_RANGE, step=STEP)
+        i2 = trial.suggest_float("i2", *I_RANGE, step=STEP)
+        tau = trial.suggest_float("tau", *TAU_RANGE, step=STEP)
 
         disturbance = calculate_disturbance(term_1, term_2, i1, i2, s1_max, s2_max, tau)
         disturbance = disturbance[WARM_UP_HOURS:end]
