@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use Sol, please cite it as below."
+title: "Forecasting the Geomagnetic Storm that Caused the Destruction of 38 SpaceX Starlink Satellites with Sol Algorithm"
+authors:
+  - family-names: More
+    given-names: Vrushal
+  - family-names: Mittal
+    given-names: Sparsh
+repository-code: "https://github.com/CoffeeIsAllYouNeed/Sol"
+license: Apache-2.0
+keywords:
+  - geomagnetic storm
+  - Dst forecast
+  - space weather
