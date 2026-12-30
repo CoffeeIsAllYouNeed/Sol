@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from sol.training import N_TRIALS
+from geomagcast.training import N_TRIALS
 
 from .sol_runner import add_target, evaluate_periods, prepare_magnet, tune_periods
 
