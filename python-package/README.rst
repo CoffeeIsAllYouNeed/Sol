@@ -2,6 +2,8 @@
 Sol Python Package
 ==================
 
+|PyPI version|
+
 Installation
 ============
 
@@ -27,3 +29,6 @@ Usage
 ``X`` holds the hourly solar wind ``speed``, ``bz_gsm``, ``bt`` and ``theta_gsm`` (or ``bx_gsm`` and ``by_gsm`` instead of ``theta_gsm``), and ``y`` the hourly Dst.
 
 For the method, see the `repository <https://github.com/CoffeeIsAllYouNeed/Sol>`_.
+
+.. |PyPI version| image:: https://img.shields.io/pypi/v/sol-algorithm
+   :target: https://pypi.org/project/sol-algorithm/
