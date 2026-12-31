@@ -35,4 +35,4 @@ def test_same_seed_gives_same_parameters():
 
 
 def test_version_is_read():
-    assert __version__ == "0.1.1"
+    assert __version__ == "0.1.2"
