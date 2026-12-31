@@ -6,8 +6,13 @@ try:
 
     SKLEARN_INSTALLED = True
 except ImportError:
-    BaseEstimator = object
-    ClassifierMixin = object
+
+    class BaseEstimator:
+        pass
+
+    class ClassifierMixin:
+        pass
+
     SKLEARN_INSTALLED = False
 
 
