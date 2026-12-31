@@ -3,6 +3,10 @@ Sol Change Log
 
 This file records the changes in Sol in reverse chronological order.
 
+## 0.1.2 (2026 Dec 31)
+
+- Fixed the import error when scikit-learn is not installed.
+
 ## 0.1.1 (2026 Dec 31)
 
 - Optuna is now a core dependency, so pip install geomagcast is enough.
