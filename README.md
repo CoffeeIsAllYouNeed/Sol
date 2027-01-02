@@ -31,3 +31,7 @@ storms = model.predict(X_new)
 ## OMNI hindcast
 
 - Daily hindcasts on recent OMNI data: [HINDCAST.md](HINDCAST.md)
+
+## License
+
+© Vrushal More, 2026. Licensed under the [Apache License 2.0](LICENSE).
